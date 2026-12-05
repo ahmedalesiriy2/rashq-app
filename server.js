@@ -1,28 +1,49 @@
 const express = require("express");
 const cors = require("cors");
+const crypto = require("crypto");
+const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(cors());
 app.use(express.json());
 
-const PORT = process.env.PORT || 3000;
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
+const ADMIN_SECRET = process.env.ADMIN_SECRET;
 const SMM_API_URL = process.env.SMM_API_URL || "https://justanotherpanel.com/api/v2";
-const SMM_API_KEY = process.env.SMM_API_KEY || "";
-const PROFIT_MARGIN = 0.05; // هامش الربح الثابت: 5%
+const SMM_API_KEY = process.env.SMM_API_KEY;
+const PROFIT_MARGIN = 1.05; // هامش ربح تلقائي 5%
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || "";
-const ADMIN_SECRET = process.env.ADMIN_SECRET || "";
+if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+  console.error("Missing SUPABASE_URL or SUPABASE_SECRET_KEY environment variables.");
+}
 
-// استدعاء واجهة المزوّد JAP
-async function callJapApi(paramsObj) {
+const supabase = createClient(SUPABASE_URL || "", SUPABASE_SECRET_KEY || "");
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !storedHash.includes(":")) return false;
+  const [salt, originalHex] = storedHash.split(":");
+  const derivedBuf = crypto.scryptSync(password, salt, 64);
+  const originalBuf = Buffer.from(originalHex, "hex");
+  if (derivedBuf.length !== originalBuf.length) return false;
+  return crypto.timingSafeEqual(derivedBuf, originalBuf);
+}
+
+async function callProviderApi(params) {
   if (!SMM_API_KEY) {
-    throw new Error("مفتاح SMM_API_KEY غير مضبوط في متغيرات البيئة على الخادم");
+    throw new Error("SMM_API_KEY is not configured on server");
   }
-
   const formBody = new URLSearchParams({
     key: SMM_API_KEY,
-    ...paramsObj
+    ...params
   });
 
   const response = await fetch(SMM_API_URL, {
@@ -31,402 +52,358 @@ async function callJapApi(paramsObj) {
     body: formBody.toString()
   });
 
-  if (!response.ok) {
-    throw new Error(`فشل الاتصال بواجهة المزوّد (HTTP ${response.status})`);
+  const data = await response.json();
+  if (!response.ok || data?.error) {
+    throw new Error(data?.error || "Provider API request failed");
   }
-
-  return response.json();
-}
-
-// استدعاء جداول Supabase عبر REST API
-async function supabaseRequest(table, { method = "GET", query = "", body = null, prefer = "return=representation" } = {}) {
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
-    throw new Error("إعدادات SUPABASE_URL أو SUPABASE_SECRET_KEY غير مضبوطة في متغيرات البيئة");
-  }
-
-  const url = `${SUPABASE_URL}/rest/v1/${table}${query ? `?${query}` : ""}`;
-  const headers = {
-    apikey: SUPABASE_SECRET_KEY,
-    Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
-    "Content-Type": "application/json",
-    Prefer: prefer
-  };
-
-  const response = await fetch(url, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined
-  });
-
-  const text = await response.text();
-  let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = text;
-  }
-
-  if (!response.ok) {
-    const msg = typeof data === "object" && data?.message ? data.message : `خطأ في قاعدة البيانات (HTTP ${response.status})`;
-    throw new Error(msg);
-  }
-
   return data;
 }
 
-// جلب أو إنشاء حساب العميل باسم المستخدم
-async function getOrCreateCustomer(rawUsername) {
-  const username = String(rawUsername || "").trim().toLowerCase();
-  if (!username || username.length < 2) {
-    throw new Error("يرجى إدخال اسم مستخدم صحيح (حرفان على الأقل)");
+async function getCustomerWithHistory(username) {
+  const { data: customer, error: custErr } = await supabase
+    .from("customers")
+    .select("id, username, balance, created_at")
+    .eq("username", username)
+    .single();
+
+  if (custErr || !customer) {
+    throw new Error(custErr?.message || "Customer not found");
   }
 
-  const existing = await supabaseRequest("customers", {
-    method: "GET",
-    query: `username=eq.${encodeURIComponent(username)}&select=*&limit=1`
-  });
+  const [{ data: orders, error: ordErr }, { data: topups, error: topErr }] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("*")
+      .eq("username", username)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase
+      .from("topups")
+      .select("*")
+      .eq("username", username)
+      .order("created_at", { ascending: false })
+      .limit(100)
+  ]);
 
-  if (Array.isArray(existing) && existing.length > 0) {
-    return existing[0];
-  }
+  if (ordErr) throw new Error(ordErr.message);
+  if (topErr) throw new Error(topErr.message);
 
-  const created = await supabaseRequest("customers", {
-    method: "POST",
-    body: [{ username, balance: 0 }]
-  });
-
-  return Array.isArray(created) ? created[0] : created;
-}
-
-// جلب خدمة محددة من المزوّد لحساب السعر بدقة على السيرفر
-async function findServiceById(serviceId) {
-  const rawServices = await callJapApi({ action: "services" });
-  if (!Array.isArray(rawServices)) {
-    throw new Error(rawServices?.error || "تعذر جلب قائمة الخدمات من المزوّد");
-  }
-  return rawServices.find((s) => Number(s.service) === Number(serviceId)) || null;
+  return {
+    customer,
+    orders: orders || [],
+    topups: topups || []
+  };
 }
 
 app.get("/", (req, res) => {
-  res.json({
-    ok: true,
-    platform: "Rashq SMM Backend",
-    provider: "JustAnotherPanel (JAP)",
-    databaseConnected: Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY),
-    profitMargin: `${PROFIT_MARGIN * 100}%`
-  });
+  res.json({ status: "ok", service: "rashq-backend" });
 });
 
-// دخول أو إنشاء حساب عميل وإرجاع رصيده وطلباته وطلبات الشحن
+// تسجيل دخول أو إنشاء حساب جديد بكلمة مرور
 app.post("/api/auth/login", async (req, res) => {
   try {
-    const customer = await getOrCreateCustomer(req.body?.username);
-    const [orders, topups] = await Promise.all([
-      supabaseRequest("orders", {
-        method: "GET",
-        query: `customer_id=eq.${customer.id}&order=created_at.desc&limit=30`
-      }),
-      supabaseRequest("topups", {
-        method: "GET",
-        query: `customer_id=eq.${customer.id}&order=created_at.desc&limit=30`
-      })
-    ]);
+    const username = String(req.body?.username || "").trim();
+    const password = String(req.body?.password || "");
 
-    res.json({
-      customer,
-      orders: orders || [],
-      topups: topups || []
-    });
+    if (!username) {
+      return res.status(400).json({ error: "اسم المستخدم أو البريد الإلكتروني مطلوب" });
+    }
+    if (!password || password.length < 4) {
+      return res.status(400).json({ error: "يرجى إدخال كلمة مرور لا تقل عن 4 أحرف" });
+    }
+
+    const { data: existing, error: findErr } = await supabase
+      .from("customers")
+      .select("id, username, balance, password_hash, created_at")
+      .eq("username", username)
+      .maybeSingle();
+
+    if (findErr) {
+      return res.status(500).json({ error: findErr.message });
+    }
+
+    if (!existing) {
+      const password_hash = hashPassword(password);
+      const { error: insErr } = await supabase
+        .from("customers")
+        .insert([{ username, balance: 0, password_hash }]);
+
+      if (insErr) {
+        return res.status(500).json({ error: insErr.message });
+      }
+    } else {
+      if (!existing.password_hash) {
+        // حساب قديم أُنشئ قبل تفعيل كلمة المرور: نثبّت كلمة المرور الأولى له عند الدخول
+        const password_hash = hashPassword(password);
+        const { error: updErr } = await supabase
+          .from("customers")
+          .update({ password_hash })
+          .eq("id", existing.id);
+
+        if (updErr) {
+          return res.status(500).json({ error: updErr.message });
+        }
+      } else if (!verifyPassword(password, existing.password_hash)) {
+        return res.status(401).json({ error: "كلمة المرور غير صحيحة لهذا الحساب" });
+      }
+    }
+
+    const payload = await getCustomerWithHistory(username);
+    return res.json(payload);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    return res.status(500).json({ error: err.message || "حدث خطأ أثناء تسجيل الدخول" });
   }
 });
 
-// جلب بيانات محفظة العميل
 app.get("/api/wallet/:username", async (req, res) => {
   try {
-    const customer = await getOrCreateCustomer(req.params.username);
-    const [orders, topups] = await Promise.all([
-      supabaseRequest("orders", {
-        method: "GET",
-        query: `customer_id=eq.${customer.id}&order=created_at.desc&limit=30`
-      }),
-      supabaseRequest("topups", {
-        method: "GET",
-        query: `customer_id=eq.${customer.id}&order=created_at.desc&limit=30`
-      })
-    ]);
-
-    res.json({
-      customer,
-      orders: orders || [],
-      topups: topups || []
-    });
+    const username = String(req.params.username || "").trim();
+    if (!username) {
+      return res.status(400).json({ error: "اسم المستخدم مطلوب" });
+    }
+    const payload = await getCustomerWithHistory(username);
+    return res.json(payload);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    return res.status(400).json({ error: err.message });
   }
 });
 
-// إرسال طلب شحن رصيد (يبقى pending لحين الموافقة)
+app.get("/api/services", async (req, res) => {
+  try {
+    const rawServices = await callProviderApi({ action: "services" });
+    const list = Array.isArray(rawServices) ? rawServices : [];
+
+    const services = list.map((s) => {
+      const baseRate = Number(s.rate) || 0;
+      const sellRate = Number((baseRate * PROFIT_MARGIN).toFixed(6));
+      return {
+        id: Number(s.service),
+        name: s.name,
+        category: s.category,
+        sellRate,
+        min: Number(s.min) || 1,
+        max: Number(s.max) || 1000000,
+        refill: Boolean(s.refill),
+        cancel: Boolean(s.cancel)
+      };
+    });
+
+    return res.json({ services });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 app.post("/api/topup", async (req, res) => {
   try {
-    const { username, amount, method, reference_note } = req.body || {};
-    const numericAmount = Number(amount);
+    const username = String(req.body?.username || "").trim();
+    const amount = Number(req.body?.amount);
+    const method = String(req.body?.method || "manual").trim();
+    const reference_note = String(req.body?.reference_note || "").trim();
 
-    if (!username || !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      return res.status(400).json({ error: "يرجى إدخال اسم المستخدم ومبلغ شحن أكبر من صفر" });
+    if (!username || !Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ error: "بيانات طلب الشحن غير مكتملة أو المبلغ غير صحيح" });
     }
 
-    const customer = await getOrCreateCustomer(username);
-    const createdTopup = await supabaseRequest("topups", {
-      method: "POST",
-      body: [
-        {
-          customer_id: customer.id,
-          amount: Number(numericAmount.toFixed(4)),
-          method: String(method || "manual").trim(),
-          reference_note: reference_note ? String(reference_note).trim() : null,
-          status: "pending"
-        }
-      ]
-    });
+    const { data, error } = await supabase
+      .from("topups")
+      .insert([{
+        username,
+        amount,
+        method,
+        reference_note,
+        status: "pending"
+      }])
+      .select()
+      .single();
 
-    res.json({
-      message: "تم تسجيل طلب الشحن بانتظار المراجعة والتأكيد",
-      topup: Array.isArray(createdTopup) ? createdTopup[0] : createdTopup
-    });
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    return res.json({ topup: data });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 });
 
-// اعتماد طلب شحن وإضافة المبلغ إلى رصيد العميل (يتطلب ADMIN_SECRET إن وُجد)
 app.post("/api/admin/topup/approve", async (req, res) => {
   try {
-    const providedSecret = req.headers["x-admin-secret"] || req.body?.adminSecret;
-    if (ADMIN_SECRET && providedSecret !== ADMIN_SECRET) {
-      return res.status(401).json({ error: "غير مصرح بتنفيذ هذا الإجراء" });
-    }
+    const headerSecret = req.headers["x-admin-secret"];
+    const bodySecret = req.body?.adminSecret;
+    const providedSecret = String(headerSecret || bodySecret || "").trim();
+    const topupId = String(req.body?.topupId || "").trim();
 
-    const { topupId } = req.body || {};
+    if (!ADMIN_SECRET || providedSecret !== ADMIN_SECRET) {
+      return res.status(401).json({ error: "رمز الأدمن غير صحيح" });
+    }
     if (!topupId) {
-      return res.status(400).json({ error: "يرجى إرسال topupId" });
+      return res.status(400).json({ error: "معرّف طلب الشحن مطلوب" });
     }
 
-    const topups = await supabaseRequest("topups", {
-      method: "GET",
-      query: `id=eq.${encodeURIComponent(topupId)}&select=*&limit=1`
-    });
+    const { data: topup, error: topErr } = await supabase
+      .from("topups")
+      .select("*")
+      .eq("id", topupId)
+      .single();
 
-    const topup = Array.isArray(topups) ? topups[0] : null;
-    if (!topup) {
+    if (topErr || !topup) {
       return res.status(404).json({ error: "طلب الشحن غير موجود" });
     }
     if (topup.status === "approved") {
       return res.status(400).json({ error: "تم اعتماد طلب الشحن مسبقاً" });
     }
 
-    const customers = await supabaseRequest("customers", {
-      method: "GET",
-      query: `id=eq.${topup.customer_id}&select=*&limit=1`
-    });
-    const customer = Array.isArray(customers) ? customers[0] : null;
-    if (!customer) {
-      return res.status(404).json({ error: "العميل غير موجود" });
+    const { data: customer, error: custErr } = await supabase
+      .from("customers")
+      .select("id, username, balance")
+      .eq("username", topup.username)
+      .single();
+
+    if (custErr || !customer) {
+      return res.status(404).json({ error: "حساب العميل غير موجود" });
     }
 
-    const updatedTopups = await supabaseRequest("topups", {
-      method: "PATCH",
-      query: `id=eq.${topup.id}&status=eq.pending`,
-      body: { status: "approved" }
-    });
+    const newBalance = Number((Number(customer.balance || 0) + Number(topup.amount || 0)).toFixed(6));
 
-    if (!Array.isArray(updatedTopups) || updatedTopups.length === 0) {
-      return res.status(409).json({ error: "تعذر اعتماد الطلب أو تمت معالجته بالفعل" });
+    const { error: updCustErr } = await supabase
+      .from("customers")
+      .update({ balance: newBalance })
+      .eq("id", customer.id);
+
+    if (updCustErr) {
+      return res.status(500).json({ error: updCustErr.message });
     }
 
-    const currentBalance = Number(customer.balance) || 0;
-    const newBalance = Number((currentBalance + Number(topup.amount)).toFixed(4));
+    const { error: updTopErr } = await supabase
+      .from("topups")
+      .update({ status: "approved" })
+      .eq("id", topup.id);
 
-    const updatedCustomers = await supabaseRequest("customers", {
-      method: "PATCH",
-      query: `id=eq.${customer.id}`,
-      body: { balance: newBalance }
-    });
+    if (updTopErr) {
+      return res.status(500).json({ error: updTopErr.message });
+    }
 
-    res.json({
-      message: "تم اعتماد الشحن وتحديث رصيد العميل بنجاح",
-      topup: updatedTopups[0],
-      customer: Array.isArray(updatedCustomers) ? updatedCustomers[0] : updatedCustomers
-    });
+    return res.json({ ok: true, newBalance });
   } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-app.get("/api/services", async (req, res) => {
-  try {
-    const rawServices = await callJapApi({ action: "services" });
-
-    if (!Array.isArray(rawServices)) {
-      return res.status(400).json({ error: rawServices.error || "استجابة غير متوقعة من المزوّد" });
-    }
-
-    const services = rawServices.map((srv) => {
-      const providerRate = Number(srv.rate) || 0;
-      const sellRate = Number((providerRate * (1 + PROFIT_MARGIN)).toFixed(6));
-      return {
-        id: Number(srv.service),
-        name: srv.name,
-        category: srv.category,
-        type: srv.type,
-        providerRate,
-        sellRate,
-        profitMargin: PROFIT_MARGIN,
-        min: Number(srv.min) || 1,
-        max: Number(srv.max) || 100000,
-        refill: Boolean(srv.refill),
-        cancel: Boolean(srv.cancel)
-      };
-    });
-
-    res.json({ services });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 });
 
 app.post("/api/order", async (req, res) => {
-  let customer = null;
-  let finalCost = 0;
-  let balanceDeducted = false;
-
   try {
-    const { username, service, link, quantity } = req.body || {};
-    const qty = Number(quantity);
+    const username = String(req.body?.username || "").trim();
+    const serviceId = Number(req.body?.service);
+    const link = String(req.body?.link || "").trim();
+    const quantity = Number(req.body?.quantity);
 
-    if (!username || !service || !link || !Number.isInteger(qty) || qty <= 0) {
-      return res.status(400).json({ error: "يرجى إرسال username وservice وlink وquantity صحيحة" });
+    if (!username || !serviceId || !link || !Number.isInteger(quantity) || quantity <= 0) {
+      return res.status(400).json({ error: "يرجى إدخال الخدمة والرابط والكمية بشكل صحيح" });
     }
 
-    customer = await getOrCreateCustomer(username);
-    const srv = await findServiceById(service);
+    const { data: customer, error: custErr } = await supabase
+      .from("customers")
+      .select("id, username, balance")
+      .eq("username", username)
+      .single();
+
+    if (custErr || !customer) {
+      return res.status(404).json({ error: "الحساب غير موجود" });
+    }
+
+    const rawServices = await callProviderApi({ action: "services" });
+    const srv = (Array.isArray(rawServices) ? rawServices : []).find(
+      (s) => Number(s.service) === serviceId
+    );
 
     if (!srv) {
-      return res.status(404).json({ error: "الخدمة المطلوبة غير موجودة" });
+      return res.status(404).json({ error: "الخدمة غير متوفرة حالياً" });
     }
 
     const minQty = Number(srv.min) || 1;
-    const maxQty = Number(srv.max) || 100000000;
-    if (qty < minQty || qty > maxQty) {
+    const maxQty = Number(srv.max) || 1000000;
+    if (quantity < minQty || quantity > maxQty) {
       return res.status(400).json({ error: `الكمية يجب أن تكون بين ${minQty} و ${maxQty}` });
     }
 
-    const providerRate = Number(srv.rate) || 0;
-    const baseCost = Number(((providerRate * qty) / 1000).toFixed(4));
-    finalCost = Number((baseCost * (1 + PROFIT_MARGIN)).toFixed(4));
+    const sellRate = Number(srv.rate) * PROFIT_MARGIN;
+    const finalCost = Number(((sellRate * quantity) / 1000).toFixed(6));
+    const currentBalance = Number(customer.balance || 0);
 
-    const currentBalance = Number(customer.balance) || 0;
     if (currentBalance < finalCost) {
-      return res.status(402).json({
-        error: "رصيدك غير كافٍ لإتمام هذا الطلب",
-        required: finalCost,
-        balance: currentBalance
-      });
+      return res.status(400).json({ error: "الرصيد غير كافٍ لتنفيذ الطلب" });
     }
 
-    const nextBalance = Number((currentBalance - finalCost).toFixed(4));
-    const deductedRows = await supabaseRequest("customers", {
-      method: "PATCH",
-      query: `id=eq.${customer.id}&balance=gte.${finalCost}`,
-      body: { balance: nextBalance }
-    });
+    const updatedBalance = Number((currentBalance - finalCost).toFixed(6));
+    const { error: deductErr } = await supabase
+      .from("customers")
+      .update({ balance: updatedBalance })
+      .eq("id", customer.id);
 
-    if (!Array.isArray(deductedRows) || deductedRows.length === 0) {
-      return res.status(409).json({ error: "تعذر خصم الرصيد، يرجى المحاولة مرة أخرى" });
+    if (deductErr) {
+      return res.status(500).json({ error: deductErr.message });
     }
 
-    balanceDeducted = true;
-    customer = deductedRows[0];
-
-    const japResponse = await callJapApi({
-      action: "add",
-      service: String(service),
-      link: String(link).trim(),
-      quantity: String(qty)
-    });
-
-    if (japResponse.error) {
-      // إرجاع الرصيد للعميل إذا رفض المزوّد الطلب
-      const refundedBalance = Number((Number(customer.balance) + finalCost).toFixed(4));
-      await supabaseRequest("customers", {
-        method: "PATCH",
-        query: `id=eq.${customer.id}`,
-        body: { balance: refundedBalance }
+    let providerRes;
+    try {
+      providerRes = await callProviderApi({
+        action: "add",
+        service: String(serviceId),
+        link,
+        quantity: String(quantity)
       });
-      balanceDeducted = false;
+    } catch (provErr) {
+      // إرجاع الرصيد للعميل إذا فشل إرسال الطلب للمزوّد
+      await supabase
+        .from("customers")
+        .update({ balance: currentBalance })
+        .eq("id", customer.id);
 
-      return res.status(400).json({
-        error: japResponse.error,
-        refunded: true,
-        balance: refundedBalance
-      });
+      return res.status(502).json({ error: provErr.message || "فشل تنفيذ الطلب لدى المزوّد" });
     }
 
-    const savedOrders = await supabaseRequest("orders", {
-      method: "POST",
-      body: [
-        {
-          customer_id: customer.id,
-          provider_order_id: japResponse.order ? String(japResponse.order) : null,
-          service_id: String(service),
-          service_name: srv.name || null,
-          link: String(link).trim(),
-          quantity: qty,
-          base_cost: baseCost,
-          final_cost: finalCost,
-          status: "submitted"
-        }
-      ]
-    });
+    const providerOrderId = providerRes?.order ? String(providerRes.order) : "";
 
-    res.json({
-      orderId: japResponse.order,
-      chargedAmount: finalCost,
-      balance: nextBalance,
-      order: Array.isArray(savedOrders) ? savedOrders[0] : savedOrders,
-      providerResponse: japResponse
+    const { error: ordInsErr } = await supabase.from("orders").insert([{
+      username,
+      service_id: serviceId,
+      service_name: srv.name,
+      link,
+      quantity,
+      final_cost: finalCost,
+      provider_order_id: providerOrderId,
+      status: "submitted"
+    }]);
+
+    if (ordInsErr) {
+      return res.status(500).json({ error: ordInsErr.message });
+    }
+
+    return res.json({
+      ok: true,
+      orderId: providerOrderId,
+      balance: updatedBalance
     });
   } catch (err) {
-    if (balanceDeducted && customer) {
-      try {
-        const latest = await supabaseRequest("customers", {
-          method: "GET",
-          query: `id=eq.${customer.id}&select=balance&limit=1`
-        });
-        const latestBal = Array.isArray(latest) && latest[0] ? Number(latest[0].balance) : Number(customer.balance);
-        await supabaseRequest("customers", {
-          method: "PATCH",
-          query: `id=eq.${customer.id}`,
-          body: { balance: Number((latestBal + finalCost).toFixed(4)) }
-        });
-      } catch {
-        // تجاهل خطأ الإرجاع الثانوي حتى لا يخفي الخطأ الأساسي
-      }
-    }
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 });
 
 app.get("/api/status/:orderId", async (req, res) => {
   try {
-    const data = await callJapApi({
+    const orderId = String(req.params.orderId || "").trim();
+    if (!orderId) {
+      return res.status(400).json({ error: "رقم الطلب مطلوب" });
+    }
+
+    const data = await callProviderApi({
       action: "status",
-      order: req.params.orderId
+      order: orderId
     });
-    res.json(data);
+
+    return res.json(data);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 });
 
