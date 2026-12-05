@@ -1,27 +1,25 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rashq — We Lead, They Follow</title>
   <style>
     :root {
-      --jap-orange: #f05a28;
-      --jap-orange-dark: #d94819;
-      --jap-blue: #0099ff;
-      --jap-blue-dark: #0077cc;
-      --jap-navy: #1e293b;
-      --jap-text: #2c3e50;
-      --jap-muted: #64748b;
-      --jap-bg: #f5f7fa;
+      --jap-coral: #e85a3c;
+      --jap-coral-hover: #d1482b;
+      --jap-blue: #1c8adb;
+      --jap-navy: #2c353d;
+      --jap-text: #333e48;
+      --jap-muted: #7a8694;
+      --jap-bg: #f6f7f9;
       --jap-white: #ffffff;
-      --jap-soft: #f8fafc;
-      --jap-border: #e2e8f0;
-      --jap-green: #16a34a;
-      --jap-green-bg: #dcfce7;
-      --jap-amber: #b45309;
-      --jap-amber-bg: #fef3c7;
-      --jap-red: #dc2626;
+      --jap-border: #e6e9ee;
+      --jap-green: #1ea653;
+      --jap-green-bg: #e3f6ea;
+      --jap-amber: #b26a00;
+      --jap-amber-bg: #fff4d6;
+      --jap-red: #d9383a;
     }
 
     * {
@@ -35,23 +33,199 @@
       background: var(--jap-bg);
       color: var(--jap-text);
       min-height: 100vh;
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.45;
     }
 
-    /* Guest Top Bar */
-    .guest-bar {
-      background: #ffffff;
+    /* Guest Login View */
+    .guest-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--jap-bg);
+    }
+
+    .guest-shell.hidden {
+      display: none;
+    }
+
+    .guest-topbar {
+      background: var(--jap-white);
       border-bottom: 1px solid var(--jap-border);
-      position: sticky;
-      top: 0;
-      z-index: 60;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .guest-bar-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 10px 18px;
+    .jap-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .jap-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--jap-coral) 0%, var(--jap-blue) 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jap-brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .jap-brand-name {
+      font-weight: 900;
+      font-size: 17px;
+      line-height: 1.05;
+      color: var(--jap-blue);
+      letter-spacing: 0.4px;
+    }
+
+    .jap-brand-sub {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: var(--jap-muted);
+    }
+
+    .guest-center {
+      padding: 36px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--jap-white);
+      border: 1px solid var(--jap-border);
+      border-radius: 6px;
+      padding: 26px 22px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .login-card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 18px;
+      color: var(--jap-navy);
+    }
+
+    /* Authenticated JAP App Layout */
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .app-shell.active {
+      display: flex;
+    }
+
+    .app-body {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 64px);
+    }
+
+    /* Left Sidebar matching JAP screenshot */
+    .left-sidebar {
+      width: 215px;
+      flex-shrink: 0;
+      background: var(--jap-white);
+      border-right: 1px solid var(--jap-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-logo-row {
+      height: 54px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--jap-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-nav {
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-link {
+      background: transparent;
+      border: none;
+      width: 100%;
+      padding: 9px 18px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      color: #4b5563;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-left: 3px solid transparent;
+    }
+
+    .side-link:hover {
+      background: #fafafa;
+      color: var(--jap-navy);
+    }
+
+    .side-link.active {
+      color: var(--jap-coral);
+      font-weight: 700;
+      background: #fff8f6;
+      border-left-color: var(--jap-coral);
+    }
+
+    .side-more-list {
+      display: none;
+      flex-direction: column;
+    }
+
+    .side-more-list.open {
+      display: flex;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 12px 16px;
+      border-top: 1px solid var(--jap-border);
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Right Main Column */
+    .right-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Strip matching JAP screenshot */
+    .top-strip {
+      height: 54px;
+      background: var(--jap-white);
+      border-bottom: 1px solid var(--jap-border);
+      padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -59,414 +233,123 @@
       flex-wrap: wrap;
     }
 
-    .brand-logo {
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-    }
-
-    .brand-logo .title {
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--jap-blue);
-      line-height: 1.05;
-    }
-
-    .brand-logo .title span {
-      color: var(--jap-orange);
-    }
-
-    .brand-logo .motto {
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.7px;
-      color: var(--jap-muted);
-    }
-
-    .guest-links {
+    .top-stats {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 22px;
+      font-size: 12.5px;
+      color: var(--jap-muted);
       flex-wrap: wrap;
     }
 
-    .top-link-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--jap-text);
-      padding: 7px 12px;
-      border-radius: 4px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .top-link-btn:hover {
-      color: var(--jap-blue);
-      background: var(--jap-soft);
-    }
-
-    /* Guest Sign In Screen */
-    .guest-wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 36px 18px 48px;
-    }
-
-    .guest-wrap.hidden {
-      display: none;
-    }
-
-    .guest-hero {
-      display: grid;
-      grid-template-columns: 1.15fr 0.9fr;
-      gap: 32px;
-      align-items: center;
-    }
-
-    .guest-hero h1 {
-      font-size: 2rem;
-      font-weight: 900;
+    .top-stats strong {
       color: var(--jap-navy);
-      line-height: 1.25;
-      margin-bottom: 12px;
+      font-weight: 700;
     }
 
-    .guest-hero h1 span {
-      color: var(--jap-orange);
+    .top-stats .bal-num {
+      color: var(--jap-blue);
+      font-weight: 700;
     }
 
-    .guest-hero p {
-      color: var(--jap-muted);
-      font-size: 0.95rem;
-      margin-bottom: 20px;
-      max-width: 520px;
+    .top-search-box {
+      width: 220px;
     }
 
-    .btn-jap-outline {
-      background: #ffffff;
-      color: var(--jap-orange);
-      border: 1.5px solid var(--jap-orange);
+    .top-search-box input {
+      height: 32px;
+      padding: 4px 10px;
+      font-size: 12.5px;
       border-radius: 4px;
-      padding: 10px 20px;
-      font-weight: 800;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .btn-jap-outline:hover {
-      background: var(--jap-orange);
-      color: #ffffff;
-    }
-
-    .login-box {
-      background: #ffffff;
+      background: #fafafa;
       border: 1px solid var(--jap-border);
-      border-radius: 8px;
-      padding: 26px 22px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
-    .login-box h2 {
-      text-align: center;
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-bottom: 18px;
+    /* Page Content */
+    .page-area {
+      padding: 20px 22px 32px;
+      flex: 1;
     }
 
-    /* Authenticated JAP Sidebar + Content Shell */
-    .panel-shell {
+    .sec-view {
       display: none;
-      max-width: 1240px;
-      margin: 18px auto 0;
-      padding: 0 16px;
     }
 
-    .panel-shell.active {
+    .sec-view.active {
       display: block;
     }
 
-    .jap-layout {
+    .page-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--jap-navy);
+      margin-bottom: 14px;
+    }
+
+    /* Coral Tab Bar like NOTIFICATIONS tab in screenshot */
+    .coral-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .coral-tab {
+      background: var(--jap-white);
+      border: 1px solid var(--jap-border);
+      color: var(--jap-muted);
+      padding: 8px 18px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .coral-tab.active {
+      background: var(--jap-coral);
+      border-color: var(--jap-coral);
+      color: #ffffff;
+    }
+
+    .jap-panel {
+      background: var(--jap-white);
+      border: 1px solid var(--jap-border);
+      border-radius: 4px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .jap-panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--jap-navy);
+      margin-bottom: 14px;
+    }
+
+    .two-col {
       display: grid;
-      grid-template-columns: 245px 1fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 18px;
       align-items: start;
     }
 
-    /* Right Sidebar matching JAP */
-    .jap-sidebar {
-      background: #ffffff;
-      border: 1px solid var(--jap-border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .sb-brand {
-      padding: 14px 16px 10px;
-      border-bottom: 1px solid var(--jap-border);
-      cursor: pointer;
-    }
-
-    .sb-brand .logo-txt {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--jap-blue);
-      line-height: 1.05;
-    }
-
-    .sb-brand .logo-txt span {
-      color: var(--jap-orange);
-    }
-
-    .sb-brand .sub-txt {
-      font-size: 0.6rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--jap-muted);
-    }
-
-    .sb-welcome {
-      padding: 10px 16px;
-      font-size: 0.84rem;
-      color: var(--jap-muted);
-      border-bottom: 1px solid var(--jap-border);
-    }
-
-    .sb-welcome strong {
-      color: var(--jap-text);
-    }
-
-    .sb-metrics {
+    .split-equal {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid var(--jap-border);
-      background: var(--jap-soft);
-    }
-
-    .sb-metric {
-      padding: 10px 12px;
-      text-align: center;
-    }
-
-    .sb-metric:first-child {
-      border-left: 1px solid var(--jap-border);
-    }
-
-    .sb-metric .m-val {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--jap-navy);
-    }
-
-    .sb-metric .m-lbl {
-      font-size: 0.72rem;
-      color: var(--jap-muted);
-    }
-
-    .sb-menu {
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .sb-item {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-radius: 4px;
-      padding: 8px 12px;
-      text-align: right;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--jap-text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .sb-item:hover {
-      background: var(--jap-soft);
-      color: var(--jap-blue);
-    }
-
-    .sb-item.active {
-      background: #eff6ff;
-      color: var(--jap-blue-dark);
-      font-weight: 800;
-    }
-
-    .sb-more-group {
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      margin-top: 2px;
-      padding-top: 4px;
-      border-top: 1px dashed var(--jap-border);
-    }
-
-    .sb-more-group.open {
-      display: flex;
-    }
-
-    .sb-footer-actions {
-      padding: 10px 12px;
-      border-top: 1px solid var(--jap-border);
-      display: flex;
-      gap: 6px;
-    }
-
-    /* Main Content Area */
-    .jap-content {
-      min-width: 0;
-    }
-
-    .page-sec {
-      display: none;
-    }
-
-    .page-sec.active {
-      display: block;
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1px solid var(--jap-border);
-      border-radius: 6px;
-      margin-bottom: 16px;
-      overflow: hidden;
-    }
-
-    .card-head {
-      background: var(--jap-soft);
-      border-bottom: 1px solid var(--jap-border);
-      padding: 11px 16px;
-      font-weight: 800;
-      color: var(--jap-navy);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .card-body {
-      padding: 16px;
-    }
-
-    /* JAP Social Network Filter Strip */
-    .social-filter-bar {
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--jap-border);
-    }
-
-    .social-filter-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-
-    .social-kicker {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--jap-muted);
-      text-transform: uppercase;
-    }
-
-    .link-toggle {
-      background: none;
-      border: none;
-      color: var(--jap-blue);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .social-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .social-chips.hidden {
-      display: none;
-    }
-
-    .net-chip {
-      background: var(--jap-soft);
-      border: 1px solid var(--jap-border);
-      color: var(--jap-text);
-      border-radius: 4px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .net-chip:hover {
-      border-color: var(--jap-blue);
-      color: var(--jap-blue);
-    }
-
-    .net-chip.active {
-      background: var(--jap-blue);
-      border-color: var(--jap-blue);
-      color: #ffffff;
-    }
-
-    .order-mode-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .mode-pill {
-      background: var(--jap-soft);
-      border: 1px solid var(--jap-border);
-      color: var(--jap-text);
-      border-radius: 4px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .mode-pill.active {
-      background: #eff6ff;
-      border-color: var(--jap-blue);
-      color: var(--jap-blue-dark);
-    }
-
-    .order-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.9fr;
-      gap: 16px;
+      gap: 18px;
       align-items: start;
     }
 
-    .two-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    .field {
-      margin-bottom: 12px;
+    .form-field {
+      margin-bottom: 13px;
     }
 
     label {
       display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--jap-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4b5563;
       margin-bottom: 5px;
     }
 
@@ -474,16 +357,16 @@
     select,
     textarea {
       width: 100%;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: var(--jap-white);
+      border: 1px solid #dce1e7;
       border-radius: 4px;
-      padding: 8px 11px;
-      font-size: 0.88rem;
+      padding: 8px 10px;
+      font-size: 13px;
       color: var(--jap-text);
     }
 
     textarea {
-      min-height: 130px;
+      min-height: 120px;
       resize: vertical;
     }
 
@@ -491,259 +374,190 @@
     select:focus,
     textarea:focus {
       outline: none;
-      border-color: var(--jap-blue);
+      border-color: var(--jap-coral);
     }
 
-    .meta-row-box {
-      background: var(--jap-soft);
-      border: 1px solid var(--jap-border);
-      border-radius: 4px;
-      padding: 9px 12px;
+    .net-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 0.84rem;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
-    .meta-row-box span:first-child {
-      color: var(--jap-muted);
+    .net-btn {
+      background: #f8f9fb;
+      border: 1px solid var(--jap-border);
+      color: #4b5563;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    .meta-row-box span:last-child {
-      font-weight: 800;
-      color: var(--jap-navy);
+    .net-btn.active {
+      background: var(--jap-coral);
+      border-color: var(--jap-coral);
+      color: #fff;
     }
 
-    .charge-bar {
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
+    .charge-box {
+      background: #f9fafb;
+      border: 1px solid var(--jap-border);
       border-radius: 4px;
       padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 13px;
-      font-weight: 800;
+      margin-bottom: 14px;
+      font-weight: 700;
     }
 
-    .charge-bar .price {
-      color: var(--jap-blue-dark);
-      font-size: 1.04rem;
+    .charge-box .val {
+      color: var(--jap-coral);
+      font-size: 14.5px;
     }
 
-    /* JAP Service Info Card */
-    .jap-info-card {
-      background: var(--jap-soft);
-      border: 1px solid var(--jap-border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .jap-info-head {
-      background: #eef2f7;
-      border-bottom: 1px solid var(--jap-border);
-      padding: 10px 14px;
-      font-weight: 800;
-      font-size: 0.86rem;
-      color: var(--jap-navy);
-    }
-
-    .jap-info-body {
-      padding: 14px;
-      font-size: 0.82rem;
-    }
-
-    .jap-spec-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .jap-spec-cell {
-      background: #ffffff;
+    .desc-box {
+      background: #fafafa;
       border: 1px solid var(--jap-border);
       border-radius: 4px;
-      padding: 8px 10px;
-    }
-
-    .jap-spec-lbl {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--jap-muted);
-      letter-spacing: 0.4px;
-      margin-bottom: 2px;
-    }
-
-    .jap-spec-val {
-      font-weight: 800;
-      color: var(--jap-navy);
-      font-size: 0.84rem;
-    }
-
-    .jap-desc-label {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--jap-muted);
-      margin-bottom: 6px;
-    }
-
-    .jap-desc-text {
-      background: #ffffff;
-      border: 1px solid var(--jap-border);
-      border-radius: 4px;
-      padding: 10px;
+      padding: 12px;
+      font-size: 12.5px;
       line-height: 1.65;
-      color: var(--jap-text);
       white-space: pre-line;
-      min-height: 85px;
+      min-height: 160px;
     }
 
-    .btn {
-      background: var(--jap-blue);
+    .btn-coral {
+      background: var(--jap-coral);
       color: #ffffff;
       border: none;
       border-radius: 4px;
-      padding: 9px 15px;
+      padding: 8px 18px;
+      font-size: 11.5px;
       font-weight: 700;
-      font-size: 0.86rem;
+      letter-spacing: 0.4px;
       cursor: pointer;
     }
 
-    .btn:hover {
-      background: var(--jap-blue-dark);
+    .btn-coral:hover {
+      background: var(--jap-coral-hover);
     }
 
-    .btn:disabled {
+    .btn-coral:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
 
-    .btn-sm {
+    .btn-mini {
+      background: #f1f3f5;
+      color: #374151;
+      border: 1px solid var(--jap-border);
+      border-radius: 4px;
       padding: 4px 8px;
-      font-size: 0.76rem;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    .btn-light {
-      background: #e2e8f0;
-      color: var(--jap-navy);
-    }
-
-    .btn-light:hover {
-      background: #cbd5e1;
+    .btn-mini:hover {
+      background: #e5e7eb;
     }
 
     .btn-green {
       background: var(--jap-green);
-      color: #ffffff;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 230px 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+    /* Flat rows like JAP Settings table in screenshot */
+    .flat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 4px;
+      border-bottom: 1px solid #f0f2f5;
+      font-size: 12.5px;
     }
 
-    .tbl-scroll {
+    .flat-row:last-child {
+      border-bottom: none;
+    }
+
+    .flat-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--jap-blue);
+      cursor: pointer;
+    }
+
+    .tbl-wrap {
       overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 12.5px;
     }
 
     th,
     td {
-      padding: 8px;
-      border-bottom: 1px solid var(--jap-border);
-      text-align: right;
+      padding: 9px 8px;
+      border-bottom: 1px solid #f0f2f5;
+      text-align: left;
     }
 
     th {
-      background: var(--jap-soft);
-      color: var(--jap-navy);
-      font-weight: 700;
+      color: var(--jap-muted);
+      font-weight: 600;
+      background: #fafbfc;
       white-space: nowrap;
     }
 
-    .pill {
+    .badge {
       display: inline-block;
       padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 0.74rem;
+      border-radius: 3px;
+      font-size: 11px;
       font-weight: 700;
     }
 
-    .pill-pending {
-      background: var(--jap-amber-bg);
-      color: var(--jap-amber);
-    }
-
-    .pill-ok {
+    .badge-ok {
       background: var(--jap-green-bg);
       color: var(--jap-green);
     }
 
+    .badge-pend {
+      background: var(--jap-amber-bg);
+      color: var(--jap-amber);
+    }
+
     .muted {
       color: var(--jap-muted);
-      font-size: 0.82rem;
+      font-size: 12px;
     }
 
     .clip {
-      max-width: 180px;
+      max-width: 190px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--jap-border);
-      font-size: 0.86rem;
-    }
-
-    .check-row:last-child {
-      border-bottom: none;
-    }
-
-    .check-row input[type="checkbox"] {
-      width: auto;
-    }
-
-    .api-code {
-      background: var(--jap-soft);
-      border: 1px solid var(--jap-border);
-      border-radius: 4px;
-      padding: 10px;
-      font-family: Consolas, monospace;
-      font-size: 0.8rem;
-      direction: ltr;
-      text-align: left;
-      overflow-x: auto;
-      white-space: pre;
-    }
-
-    /* Footer matching JAP */
+    /* Footer matching JAP screenshot */
     .jap-footer {
+      background: var(--jap-bg);
       border-top: 1px solid var(--jap-border);
-      background: #ffffff;
-      padding: 18px 16px;
-      margin-top: 28px;
-      font-size: 0.8rem;
+      padding: 14px 22px;
+      font-size: 11.5px;
       color: var(--jap-muted);
-    }
-
-    .jap-footer-inner {
-      max-width: 1240px;
-      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -751,318 +565,268 @@
       flex-wrap: wrap;
     }
 
-    .footer-links {
+    .footer-mid {
       display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 16px;
     }
 
-    .footer-links button {
+    .footer-mid button {
       background: none;
       border: none;
       color: var(--jap-muted);
-      font-size: 0.8rem;
+      font-size: 11.5px;
       cursor: pointer;
     }
 
-    .footer-links button:hover {
-      color: var(--jap-blue);
+    .footer-mid button:hover {
+      color: var(--jap-coral);
     }
 
     .toast {
       position: fixed;
       bottom: 16px;
-      left: 16px;
       right: 16px;
-      max-width: 420px;
-      margin: 0 auto;
+      max-width: 380px;
       background: var(--jap-navy);
-      color: #ffffff;
+      color: #fff;
       padding: 10px 14px;
-      border-radius: 5px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      border-radius: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
       display: none;
       z-index: 999;
-      font-size: 0.86rem;
+      font-size: 12.5px;
     }
 
     .toast.show { display: block; }
     .toast.error { background: var(--jap-red); }
     .toast.success { background: var(--jap-green); }
 
-    @media (max-width: 880px) {
-      .guest-hero,
-      .jap-layout,
-      .order-grid,
-      .two-cols,
-      .filter-bar,
-      .jap-spec-grid {
+    @media (max-width: 860px) {
+      .app-body {
+        flex-direction: column;
+      }
+      .left-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--jap-border);
+      }
+      .two-col,
+      .split-equal {
         grid-template-columns: 1fr;
+      }
+      .top-search-box {
+        width: 100%;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Guest Header -->
-  <header id="guestHeader" class="guest-bar">
-    <div class="guest-bar-inner">
-      <div class="brand-logo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
-        <div class="title">RASH<span>Q</span></div>
-        <div class="motto">WE LEAD, THEY FOLLOW</div>
+  <!-- Guest Login Screen -->
+  <div id="guestScreen" class="guest-shell">
+    <header class="guest-topbar">
+      <div class="jap-brand" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <div class="jap-mark">R</div>
+        <div class="jap-brand-text">
+          <div class="jap-brand-name">RASHQ</div>
+          <div class="jap-brand-sub">WE LEAD, THEY FOLLOW</div>
+        </div>
       </div>
+      <span class="muted">SMM Panel</span>
+    </header>
 
-      <div class="guest-links">
-        <button class="top-link-btn" onclick="focusLogin()">SIGN IN</button>
-        <button class="top-link-btn" onclick="focusLogin()">SIGN UP</button>
-        <button class="top-link-btn" onclick="showToast('API v2 proxy ready', 'info')">API</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Guest Sign In -->
-  <div id="guestScreen" class="guest-wrap">
-    <div class="guest-hero">
-      <div>
-        <h1>With <span>Rashq</span>, manage your social media orders cleanly</h1>
-        <p>
-          Full SMM panel workspace with live service catalog, instant charge calculation, order tracking, balance top-ups, and admin approval.
-        </p>
-        <button class="btn-jap-outline" onclick="focusLogin()">SIGN UP NOW</button>
-      </div>
-
-      <div class="login-box">
+    <div class="guest-center">
+      <div class="login-card">
         <h2>Sign In</h2>
-        <div class="field">
+        <div class="form-field">
           <label for="loginUser">Username or Email</label>
           <input type="text" id="loginUser" placeholder="ahmedalesiny2@gmail.com" />
         </div>
-        <div class="field">
+        <div class="form-field">
           <label for="loginPass">Password</label>
           <input type="password" id="loginPass" placeholder="Password" />
         </div>
-        <div class="field" style="display:flex;align-items:center;justify-content:space-between;font-size:0.8rem;">
+        <div class="form-field" style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
           <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;cursor:pointer;">
             <input type="checkbox" id="rememberMe" checked style="width:auto;" />
             <span>Remember me</span>
           </label>
-          <span class="muted">Enter credentials</span>
+          <span class="muted">Enter password</span>
         </div>
-        <button class="btn-jap-outline" id="loginBtn" onclick="doLogin()" style="width:100%;">LOGIN</button>
+        <button class="btn-coral" id="loginBtn" onclick="doLogin()" style="width:100%;padding:10px;">LOGIN</button>
       </div>
     </div>
+
+    <footer class="jap-footer">
+      <div class="jap-brand">
+        <div class="jap-mark">R</div>
+        <div class="jap-brand-text">
+          <div class="jap-brand-name">RASHQ</div>
+          <div class="jap-brand-sub">WE LEAD, THEY FOLLOW</div>
+        </div>
+      </div>
+      <div class="footer-mid">
+        <button onclick="notify('FAQ ready')">FAQ</button>
+        <button onclick="notify('Terms & Policy active')">Terms &amp; Policy</button>
+      </div>
+      <div>&copy; Copyright Rashq. All Rights Reserved.</div>
+    </footer>
   </div>
 
-  <!-- Authenticated JAP Workspace -->
-  <div id="panelScreen" class="panel-shell">
-    <div class="jap-layout">
-      <!-- Right Sidebar matching JAP -->
-      <aside class="jap-sidebar">
-        <div class="sb-brand" onclick="openSec('sec-order', document.querySelector('[data-sec=\"sec-order\"]'))">
-          <div class="logo-txt">RASH<span>Q</span></div>
-          <div class="sub-txt">WE LEAD, THEY FOLLOW</div>
-        </div>
-
-        <div class="sb-welcome">
-          Welcome: <strong id="sbUser">ahmedalesiri</strong>
-        </div>
-
-        <div class="sb-metrics">
-          <div class="sb-metric">
-            <div class="m-val" id="sbOrdersCount">0</div>
-            <div class="m-lbl">Orders</div>
-          </div>
-          <div class="sb-metric">
-            <div class="m-val" id="sbBalance" style="color: var(--jap-green);">$0.0000</div>
-            <div class="m-lbl">Balance</div>
+  <!-- Authenticated JAP Layout -->
+  <div id="appScreen" class="app-shell">
+    <div class="app-body">
+      <!-- Left Sidebar -->
+      <aside class="left-sidebar">
+        <div class="sidebar-logo-row">
+          <div class="jap-brand" onclick="openSection('sec-order', document.querySelector('[data-sec=\"sec-order\"]'))">
+            <div class="jap-mark">R</div>
+            <div class="jap-brand-text">
+              <div class="jap-brand-name">RASHQ</div>
+              <div class="jap-brand-sub">WE LEAD, THEY FOLLOW</div>
+            </div>
           </div>
         </div>
 
-        <nav class="sb-menu">
-          <button class="sb-item active" data-sec="sec-order" onclick="openSec('sec-order', this)">
-            <span>+ New Order</span>
+        <nav class="sidebar-nav">
+          <button class="side-link active" data-sec="sec-order" onclick="openSection('sec-order', this)">
+            <span>+</span><span>New Order</span>
           </button>
-          <button class="sb-item" data-sec="sec-mass" onclick="openSec('sec-mass', this)">
-            <span>+ Mass Order</span>
+          <button class="side-link" data-sec="sec-mass" onclick="openSection('sec-mass', this)">
+            <span>&#9783;</span><span>Mass Order</span>
           </button>
-          <button class="sb-item" data-sec="sec-orders" onclick="openSec('sec-orders', this)">
-            <span>Orders</span>
+          <button class="side-link" data-sec="sec-orders" onclick="openSection('sec-orders', this)">
+            <span>&#9776;</span><span>Orders</span>
           </button>
-          <button class="sb-item" data-sec="sec-topup" onclick="openSec('sec-topup', this)">
-            <span>Add Funds</span>
+          <button class="side-link" data-sec="sec-topup" onclick="openSection('sec-topup', this)">
+            <span>&#9635;</span><span>Add Funds</span>
           </button>
-          <button class="sb-item" data-sec="sec-tickets" onclick="openSec('sec-tickets', this)">
-            <span>Tickets</span>
+          <button class="side-link" data-sec="sec-tickets" onclick="openSection('sec-tickets', this)">
+            <span>&#9993;</span><span>Tickets</span>
           </button>
-          <button class="sb-item" data-sec="sec-services" onclick="openSec('sec-services', this)">
-            <span>Services</span>
+          <button class="side-link" data-sec="sec-services" onclick="openSection('sec-services', this)">
+            <span>&#8942;</span><span>Services</span>
           </button>
-          <button class="sb-item" data-sec="sec-updates" onclick="openSec('sec-updates', this)">
-            <span>Updates</span>
+          <button class="side-link" data-sec="sec-updates" onclick="openSection('sec-updates', this)">
+            <span>&#8635;</span><span>Updates</span>
           </button>
-          <button class="sb-item" data-sec="sec-vip" onclick="openSec('sec-vip', this)">
-            <span>VIP Updates</span>
+          <button class="side-link" data-sec="sec-vip" onclick="openSection('sec-vip', this)">
+            <span>&#9733;</span><span>VIP Updates</span>
           </button>
 
-          <div id="sbMoreGroup" class="sb-more-group">
-            <button class="sb-item" data-sec="sec-api" onclick="openSec('sec-api', this)">
-              <span>API</span>
+          <div id="moreSideList" class="side-more-list">
+            <button class="side-link" data-sec="sec-settings" onclick="openSection('sec-settings', this)">
+              <span>&#9881;</span><span>Settings</span>
             </button>
-            <button class="sb-item" data-sec="sec-settings" onclick="openSec('sec-settings', this)">
-              <span>Settings</span>
-            </button>
-            <button class="sb-item" data-sec="sec-admin" onclick="openSec('sec-admin', this)">
-              <span>Admin</span>
+            <button class="side-link" data-sec="sec-admin" onclick="openSection('sec-admin', this)">
+              <span>&#10003;</span><span>Admin</span>
             </button>
           </div>
 
-          <button class="sb-item" onclick="toggleMoreMenu()" id="btnShowMore">
-            <span>Show More</span>
-            <span class="muted" id="moreArrow">+</span>
+          <button class="side-link" onclick="toggleMore()">
+            <span id="moreSign">+</span><span id="moreLabel">Show More</span>
           </button>
         </nav>
 
-        <div class="sb-footer-actions">
-          <button class="btn btn-sm btn-light" onclick="syncAccount()" style="flex:1;">Refresh</button>
-          <button class="btn btn-sm btn-light" onclick="doLogout()" style="flex:1;">Logout</button>
+        <div class="sidebar-bottom">
+          <button class="btn-mini" onclick="syncState()" style="flex:1;">Refresh</button>
+          <button class="btn-mini" onclick="doLogout()" style="flex:1;">Logout</button>
         </div>
       </aside>
 
-      <!-- Main Column -->
-      <main class="jap-content">
-        <!-- New Order -->
-        <section id="sec-order" class="page-sec active">
-          <div class="card">
-            <div class="card-head">
-              <span>New Order</span>
-              <span class="muted" id="activeCatLabel">All Categories</span>
+      <!-- Right Column -->
+      <div class="right-main">
+        <div class="top-strip">
+          <div class="top-stats">
+            <div>Welcome: <strong id="topUser">-</strong></div>
+            <div>Total Orders: <strong id="topOrders">0</strong></div>
+            <div>Current Balance: <span class="bal-num" id="topBalance">$0.0000</span></div>
+          </div>
+
+          <div class="top-search-box">
+            <input type="text" id="quickSearch" placeholder="Search" oninput="onQuickSearch()" />
+          </div>
+        </div>
+
+        <main class="page-area">
+          <!-- New Order -->
+          <section id="sec-order" class="sec-view active">
+            <h1 class="page-heading">New Order</h1>
+
+            <div class="coral-tabs">
+              <button class="coral-tab active" id="tabOrderNew" onclick="setOrderTab('new')">NEW ORDER</button>
+              <button class="coral-tab" id="tabOrderFav" onclick="setOrderTab('fav')">MY FAVORITE</button>
             </div>
-            <div class="card-body">
-              <!-- JAP Social Network Filter -->
-              <div class="social-filter-bar">
-                <div class="social-filter-top">
-                  <span class="social-kicker">CHOOSE A SOCIAL NETWORK</span>
-                  <button type="button" class="link-toggle" id="btnToggleNet" onclick="toggleNetFilter()">Hide the filter</button>
-                </div>
-                <div class="social-chips" id="socialChips">
-                  <button type="button" class="net-chip active" data-net="ALL" onclick="pickNetwork('ALL', this)">All</button>
-                  <button type="button" class="net-chip" data-net="instagram" onclick="pickNetwork('instagram', this)">Instagram</button>
-                  <button type="button" class="net-chip" data-net="facebook" onclick="pickNetwork('facebook', this)">Facebook</button>
-                  <button type="button" class="net-chip" data-net="youtube" onclick="pickNetwork('youtube', this)">Youtube</button>
-                  <button type="button" class="net-chip" data-net="twitter" onclick="pickNetwork('twitter', this)">X (Twitter)</button>
-                  <button type="button" class="net-chip" data-net="spotify" onclick="pickNetwork('spotify', this)">Spotify</button>
-                  <button type="button" class="net-chip" data-net="linkedin" onclick="pickNetwork('linkedin', this)">Linkedin</button>
-                  <button type="button" class="net-chip" data-net="telegram" onclick="pickNetwork('telegram', this)">Telegram</button>
-                  <button type="button" class="net-chip" data-net="snapchat" onclick="pickNetwork('snapchat', this)">Snapchat</button>
-                  <button type="button" class="net-chip" data-net="tiktok" onclick="pickNetwork('tiktok', this)">Tik Tok</button>
-                  <button type="button" class="net-chip" data-net="google" onclick="pickNetwork('google', this)">Google</button>
-                  <button type="button" class="net-chip" data-net="discord" onclick="pickNetwork('discord', this)">Discord</button>
-                  <button type="button" class="net-chip" data-net="twitch" onclick="pickNetwork('twitch', this)">Twitch</button>
-                  <button type="button" class="net-chip" data-net="traffic" onclick="pickNetwork('traffic', this)">Website Traffic</button>
-                  <button type="button" class="net-chip" data-net="reviews" onclick="pickNetwork('reviews', this)">Reviews</button>
-                </div>
+
+            <div class="jap-panel">
+              <div class="net-bar" id="netBar">
+                <button type="button" class="net-btn active" data-net="ALL" onclick="pickNet('ALL', this)">All</button>
+                <button type="button" class="net-btn" data-net="instagram" onclick="pickNet('instagram', this)">Instagram</button>
+                <button type="button" class="net-btn" data-net="facebook" onclick="pickNet('facebook', this)">Facebook</button>
+                <button type="button" class="net-btn" data-net="youtube" onclick="pickNet('youtube', this)">YouTube</button>
+                <button type="button" class="net-btn" data-net="tiktok" onclick="pickNet('tiktok', this)">TikTok</button>
+                <button type="button" class="net-btn" data-net="telegram" onclick="pickNet('telegram', this)">Telegram</button>
+                <button type="button" class="net-btn" data-net="twitter" onclick="pickNet('twitter', this)">X (Twitter)</button>
               </div>
 
-              <!-- JAP Order Tabs -->
-              <div class="order-mode-tabs">
-                <button type="button" class="mode-pill active" id="modeNew" onclick="setOrderMode('new')">NEW ORDER</button>
-                <button type="button" class="mode-pill" id="modeFav" onclick="setOrderMode('fav')">MY FAVORITE</button>
-                <button type="button" class="mode-pill" id="modeSearch" onclick="setOrderMode('search')">Search for your orders</button>
-              </div>
-
-              <div class="order-grid">
+              <div class="two-col">
                 <div>
-                  <div class="field">
+                  <div class="form-field">
                     <label for="catSelect">Category</label>
                     <select id="catSelect" onchange="onCatChange()">
                       <option value="__ALL__">All Categories</option>
                     </select>
                   </div>
 
-                  <div class="field">
+                  <div class="form-field">
                     <label for="srvSelect">Service</label>
                     <select id="srvSelect" onchange="onSrvChange()">
                       <option value="">Loading services...</option>
                     </select>
                   </div>
 
-                  <div class="field">
+                  <div class="form-field">
                     <label for="orderLink">Link</label>
                     <input type="url" id="orderLink" placeholder="https://..." />
                   </div>
 
-                  <div class="field">
+                  <div class="form-field">
                     <label for="orderQty">Quantity</label>
                     <input type="number" id="orderQty" min="1" step="1" value="100" oninput="calcCharge()" />
                   </div>
 
-                  <div class="meta-row-box">
-                    <span>Average time</span>
-                    <span id="avgTimeVal">N/A</span>
-                  </div>
-
-                  <div class="charge-bar">
+                  <div class="charge-box">
                     <span>Charge</span>
-                    <span class="price" id="chargeVal">$0.0000</span>
+                    <span class="val" id="chargeVal">$0.0000</span>
                   </div>
 
-                  <button class="btn" id="sendOrderBtn" onclick="sendSingleOrder()" style="width:100%;">SUBMIT</button>
+                  <button class="btn-coral" id="submitOrderBtn" onclick="submitOrder()">SUBMIT ORDER</button>
                 </div>
 
-                <!-- JAP Service Details Box -->
-                <div class="jap-info-card">
-                  <div class="jap-info-head" id="infoCardTitle">Service Details</div>
-                  <div class="jap-info-body">
-                    <div class="jap-spec-grid">
-                      <div class="jap-spec-cell">
-                        <div class="jap-spec-lbl">START TIME</div>
-                        <div class="jap-spec-val" id="specStart">N/A</div>
-                      </div>
-                      <div class="jap-spec-cell">
-                        <div class="jap-spec-lbl">SPEED</div>
-                        <div class="jap-spec-val" id="specSpeed">N/A</div>
-                      </div>
-                      <div class="jap-spec-cell">
-                        <div class="jap-spec-lbl">GUARANTEED</div>
-                        <div class="jap-spec-val" id="specGuaranteed">N/A</div>
-                      </div>
-                      <div class="jap-spec-cell">
-                        <div class="jap-spec-lbl">MIN / MAX</div>
-                        <div class="jap-spec-val" id="specMinMax">-</div>
-                      </div>
-                    </div>
-
-                    <div class="jap-desc-label">DESCRIPTION</div>
-                    <div id="srvDescBox" class="jap-desc-text">Select a service to view details.</div>
-                  </div>
+                <div>
+                  <label>Description</label>
+                  <div id="srvDesc" class="desc-box">Select a service to view details.</div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Mass Order -->
-        <section id="sec-mass" class="page-sec">
-          <div class="card">
-            <div class="card-head"><span>Mass Order</span></div>
-            <div class="card-body">
-              <div class="field">
-                <label for="massLines">service_id | link | quantity</label>
-                <textarea id="massLines" placeholder="service_id | link | quantity"></textarea>
+          <!-- Mass Order -->
+          <section id="sec-mass" class="sec-view">
+            <h1 class="page-heading">Mass Order</h1>
+            <div class="jap-panel">
+              <div class="form-field">
+                <label for="massInput">One order per line: service_id | link | quantity</label>
+                <textarea id="massInput" placeholder="service_id | link | quantity"></textarea>
               </div>
-              <button class="btn" id="massSubmitBtn" onclick="sendMassOrder()">SUBMIT</button>
+              <button class="btn-coral" id="massBtn" onclick="submitMassOrder()">SUBMIT ORDER</button>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Orders -->
-        <section id="sec-orders" class="page-sec">
-          <div class="card">
-            <div class="card-head">
-              <span>Orders</span>
-              <button class="btn btn-sm btn-light" onclick="syncAccount()">Refresh</button>
-            </div>
-            <div class="card-body">
-              <div class="tbl-scroll">
+          <!-- Orders -->
+          <section id="sec-orders" class="sec-view">
+            <h1 class="page-heading">Orders</h1>
+            <div class="jap-panel">
+              <div class="tbl-wrap">
                 <table>
                   <thead>
                     <tr>
@@ -1075,46 +839,43 @@
                       <th></th>
                     </tr>
                   </thead>
-                  <tbody id="ordersTbody">
+                  <tbody id="ordersBody">
                     <tr><td colspan="7" class="muted">No orders yet.</td></tr>
                   </tbody>
                 </table>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Add Funds -->
-        <section id="sec-topup" class="page-sec">
-          <div class="two-cols">
-            <div class="card">
-              <div class="card-head"><span>Add Funds</span></div>
-              <div class="card-body">
-                <div class="field">
-                  <label for="topupAmt">Amount ($)</label>
-                  <input type="number" id="topupAmt" min="0.01" step="0.01" placeholder="10.00" />
+          <!-- Add Funds -->
+          <section id="sec-topup" class="sec-view">
+            <h1 class="page-heading">Add Funds</h1>
+            <div class="split-equal">
+              <div class="jap-panel">
+                <div class="jap-panel-title">New Top-up Request</div>
+                <div class="form-field">
+                  <label for="fundAmt">Amount ($)</label>
+                  <input type="number" id="fundAmt" min="0.01" step="0.01" placeholder="10.00" />
                 </div>
-                <div class="field">
-                  <label for="topupWay">Method</label>
-                  <select id="topupWay">
+                <div class="form-field">
+                  <label for="fundMethod">Method</label>
+                  <select id="fundMethod">
                     <option value="zaincash">ZainCash</option>
                     <option value="mastercard_rafidain">Mastercard / Rafidain</option>
                     <option value="usdt">USDT</option>
                     <option value="manual">Manual Transfer</option>
                   </select>
                 </div>
-                <div class="field">
-                  <label for="topupNote">Transaction ID / Note</label>
-                  <input type="text" id="topupNote" placeholder="Reference or sender note" />
+                <div class="form-field">
+                  <label for="fundNote">Transaction ID / Note</label>
+                  <input type="text" id="fundNote" placeholder="Reference or sender note" />
                 </div>
-                <button class="btn" onclick="sendTopup()">SUBMIT</button>
+                <button class="btn-coral" onclick="submitTopup()">PAY</button>
               </div>
-            </div>
 
-            <div class="card">
-              <div class="card-head"><span>Payments History</span></div>
-              <div class="card-body">
-                <div class="tbl-scroll">
+              <div class="jap-panel">
+                <div class="jap-panel-title">Payments History</div>
+                <div class="tbl-wrap">
                   <table>
                     <thead>
                       <tr>
@@ -1124,41 +885,35 @@
                         <th>ID</th>
                       </tr>
                     </thead>
-                    <tbody id="topupsTbody">
+                    <tbody id="topupsBody">
                       <tr><td colspan="4" class="muted">No payments yet.</td></tr>
                     </tbody>
                   </table>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Tickets -->
-        <section id="sec-tickets" class="page-sec">
-          <div class="two-cols">
-            <div class="card">
-              <div class="card-head"><span>New Ticket</span></div>
-              <div class="card-body">
-                <p class="muted" style="margin-bottom:12px;">
-                  Include Order ID or Payment ID clearly before submitting your ticket.
-                </p>
-                <div class="field">
-                  <label for="ticketSub">Subject</label>
-                  <input type="text" id="ticketSub" placeholder="Order / Payment / Refill" />
+          <!-- Tickets -->
+          <section id="sec-tickets" class="sec-view">
+            <h1 class="page-heading">Tickets</h1>
+            <div class="split-equal">
+              <div class="jap-panel">
+                <div class="jap-panel-title">New Ticket</div>
+                <div class="form-field">
+                  <label for="tSub">Subject</label>
+                  <input type="text" id="tSub" placeholder="Order / Payment / Refill" />
                 </div>
-                <div class="field">
-                  <label for="ticketMsg">Message</label>
-                  <textarea id="ticketMsg" placeholder="Describe your issue..."></textarea>
+                <div class="form-field">
+                  <label for="tMsg">Message</label>
+                  <textarea id="tMsg" placeholder="Describe your request..."></textarea>
                 </div>
-                <button class="btn" onclick="submitLocalTicket()">Submit Ticket</button>
+                <button class="btn-coral" onclick="addTicket()">SUBMIT TICKET</button>
               </div>
-            </div>
 
-            <div class="card">
-              <div class="card-head"><span>Tickets</span></div>
-              <div class="card-body">
-                <div class="tbl-scroll">
+              <div class="jap-panel">
+                <div class="jap-panel-title">Ticket List</div>
+                <div class="tbl-wrap">
                   <table>
                     <thead>
                       <tr>
@@ -1167,31 +922,26 @@
                         <th>Status</th>
                       </tr>
                     </thead>
-                    <tbody id="ticketsTbody">
+                    <tbody id="ticketsBody">
                       <tr><td colspan="3" class="muted">No tickets yet.</td></tr>
                     </tbody>
                   </table>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Services -->
-        <section id="sec-services" class="page-sec">
-          <div class="card">
-            <div class="card-head">
-              <span>Services</span>
-              <span class="muted" id="srvCountText">0</span>
-            </div>
-            <div class="card-body">
-              <div class="filter-bar">
-                <select id="srvFilterCat" onchange="drawServices()">
+          <!-- Services -->
+          <section id="sec-services" class="sec-view">
+            <h1 class="page-heading">Services</h1>
+            <div class="jap-panel">
+              <div class="split-equal" style="margin-bottom:12px;">
+                <select id="srvCatFilter" onchange="drawServices()">
                   <option value="__ALL__">All Categories</option>
                 </select>
-                <input type="text" id="srvSearch" placeholder="Search ID or name..." oninput="drawServices()" />
+                <input type="text" id="srvFilterText" placeholder="Search ID or service name..." oninput="drawServices()" />
               </div>
-              <div class="tbl-scroll">
+              <div class="tbl-wrap">
                 <table>
                   <thead>
                     <tr>
@@ -1203,217 +953,273 @@
                       <th></th>
                     </tr>
                   </thead>
-                  <tbody id="srvTbody">
+                  <tbody id="srvBody">
                     <tr><td colspan="6" class="muted">Loading...</td></tr>
                   </tbody>
                 </table>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Updates -->
-        <section id="sec-updates" class="page-sec">
-          <div class="card">
-            <div class="card-head"><span>Updates</span></div>
-            <div class="card-body">
-              <p class="muted">Live catalog feed connected to your Rashq backend.</p>
+          <!-- Updates -->
+          <section id="sec-updates" class="sec-view">
+            <h1 class="page-heading">Updates</h1>
+            <div class="jap-panel">
+              <p class="muted">Live services feed synchronized with your Rashq backend.</p>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- VIP Updates -->
-        <section id="sec-vip" class="page-sec">
-          <div class="card">
-            <div class="card-head"><span>VIP Updates</span></div>
-            <div class="card-body">
-              <div class="check-row"><span>5% Payments Bonus</span><span class="pill pill-ok">Active</span></div>
-              <div class="check-row"><span>Custom Services</span><span class="pill pill-ok">Available</span></div>
-              <div class="check-row"><span>Priority Support</span><span class="pill pill-ok">24/7</span></div>
+          <!-- VIP Updates -->
+          <section id="sec-vip" class="sec-view">
+            <h1 class="page-heading">VIP Updates</h1>
+            <div class="jap-panel">
+              <div class="flat-row"><span>5% Payments Bonus</span><span class="badge badge-ok">Active</span></div>
+              <div class="flat-row"><span>Custom Services</span><span class="badge badge-ok">Available</span></div>
+              <div class="flat-row"><span>Priority Support</span><span class="badge badge-ok">24/7</span></div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- API -->
-        <section id="sec-api" class="page-sec">
-          <div class="card">
-            <div class="card-head"><span>API Details</span></div>
-            <div class="card-body">
-              <div class="field">
-                <label>Backend Base URL</label>
-                <div class="api-code" id="apiUrlBox"></div>
+          <!-- Settings (matching JAP screenshot structure) -->
+          <section id="sec-settings" class="sec-view">
+            <h1 class="page-heading">Settings</h1>
+            <div class="coral-tabs">
+              <button class="coral-tab" onclick="notify('Account settings ready')">SETTINGS</button>
+              <button class="coral-tab active">NOTIFICATIONS</button>
+            </div>
+            <div class="jap-panel">
+              <div class="jap-panel-title">Settings</div>
+              <div class="flat-row" style="font-weight:700;color:var(--jap-muted);">
+                <span>Notification</span>
+                <span>Email</span>
               </div>
-              <div class="field">
-                <label>Endpoints</label>
-                <div class="api-code">GET  /api/services
-POST /api/order
-GET  /api/status/:orderId
-GET  /api/wallet/:username
-POST /api/topup</div>
+              <div class="flat-row"><span>API key changed</span><input type="checkbox" checked /></div>
+              <div class="flat-row"><span>New message</span><input type="checkbox" checked /></div>
+              <div class="flat-row"><span>Low balance</span><input type="checkbox" checked /></div>
+              <div style="margin-top:16px;">
+                <button class="btn-coral" onclick="notify('SAVE CHANGES completed', 'success')">SAVE CHANGES</button>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Settings -->
-        <section id="sec-settings" class="page-sec">
-          <div class="card">
-            <div class="card-head"><span>Notifications Settings</span></div>
-            <div class="card-body">
-              <div class="check-row"><span>API key changed</span><input type="checkbox" checked /></div>
-              <div class="check-row"><span>New message</span><input type="checkbox" checked /></div>
-              <div class="check-row"><span>Updates</span><input type="checkbox" checked /></div>
-              <div class="check-row"><span>Low balance</span><input type="checkbox" checked /></div>
-              <div class="check-row"><span>VIP Updates</span><input type="checkbox" checked /></div>
-              <div style="margin-top:14px;">
-                <button class="btn" onclick="showToast('Settings saved', 'success')">Save Changes</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Admin -->
-        <section id="sec-admin" class="page-sec">
-          <div class="card">
-            <div class="card-head"><span>Admin — Approve Top-up</span></div>
-            <div class="card-body">
-              <div class="two-cols">
-                <div class="field">
+          <!-- Admin -->
+          <section id="sec-admin" class="sec-view">
+            <h1 class="page-heading">Admin</h1>
+            <div class="jap-panel">
+              <div class="jap-panel-title">Approve Top-up</div>
+              <div class="split-equal">
+                <div class="form-field">
                   <label for="admSecret">ADMIN_SECRET</label>
                   <input type="password" id="admSecret" placeholder="Admin secret" />
                 </div>
-                <div class="field">
+                <div class="form-field">
                   <label for="admTopupId">Top-up ID</label>
                   <input type="text" id="admTopupId" placeholder="Top-up ID" />
                 </div>
               </div>
-              <button class="btn btn-green" onclick="approveTopup()">Approve Balance</button>
+              <button class="btn-green" onclick="approveTopup()">Approve Balance</button>
+            </div>
+          </section>
+        </main>
+
+        <!-- Footer matching JAP screenshot -->
+        <footer class="jap-footer">
+          <div class="jap-brand">
+            <div class="jap-mark">R</div>
+            <div class="jap-brand-text">
+              <div class="jap-brand-name">RASHQ</div>
+              <div class="jap-brand-sub">WE LEAD, THEY FOLLOW</div>
             </div>
           </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- Footer matching JAP -->
-  <footer class="jap-footer">
-    <div class="jap-footer-inner">
-      <div><strong>RASHQ</strong> — WE LEAD, THEY FOLLOW • Copyright Rashq. All Rights Reserved.</div>
-      <div class="footer-links">
-        <button onclick="showToast('Terms & Policy active', 'info')">Terms & Policy</button>
-        <button onclick="showToast('FAQ ready', 'info')">FAQ</button>
+          <div class="footer-mid">
+            <button onclick="notify('FAQ ready')">FAQ</button>
+            <button onclick="notify('Terms & Policy active')">Terms &amp; Policy</button>
+          </div>
+          <div>&copy; Copyright Rashq. All Rights Reserved.</div>
+        </footer>
       </div>
     </div>
-  </footer>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
     const API_BASE = "https://rashq-app-production.up.railway.app";
-    document.getElementById("apiUrlBox").textContent = API_BASE;
-
-    let servicesList = [];
-    let accountObj = null;
-    let ordersList = [];
-    let topupsList = [];
-    let ticketsList = [];
+    let servicesCache = [];
+    let customerObj = null;
+    let ordersCache = [];
+    let topupsCache = [];
+    let ticketsCache = [];
     let activeNet = "ALL";
     let orderMode = "new";
 
-    function showToast(msg, kind = "info") {
+    function notify(msg, kind = "info") {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.className = `toast show ${kind}`;
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { el.className = "toast"; }, 4000);
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => { el.className = "toast"; }, 4000);
     }
 
-    function focusLogin() {
-      const el = document.getElementById("loginUser");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(() => el.focus(), 200);
-      }
+    function toggleMore() {
+      const box = document.getElementById("moreSideList");
+      const open = box.classList.toggle("open");
+      document.getElementById("moreSign").textContent = open ? "−" : "+";
+      document.getElementById("moreLabel").textContent = open ? "Show Less" : "Show More";
     }
 
-    function toggleMoreMenu() {
-      const grp = document.getElementById("sbMoreGroup");
-      const arrow = document.getElementById("moreArrow");
-      const open = grp.classList.toggle("open");
-      arrow.textContent = open ? "−" : "+";
+    function setLoggedIn(active) {
+      document.getElementById("guestScreen").classList.toggle("hidden", active);
+      document.getElementById("appScreen").classList.toggle("active", active);
     }
 
-    function toggleNetFilter() {
-      const chips = document.getElementById("socialChips");
-      const btn = document.getElementById("btnToggleNet");
-      const hidden = chips.classList.toggle("hidden");
-      btn.textContent = hidden ? "Show the filter" : "Hide the filter";
-    }
-
-    function setOrderMode(mode) {
-      orderMode = mode;
-      document.getElementById("modeNew").classList.toggle("active", mode === "new");
-      document.getElementById("modeFav").classList.toggle("active", mode === "fav");
-      document.getElementById("modeSearch").classList.toggle("active", mode === "search");
-      if (mode === "search") {
-        openSec("sec-orders", document.querySelector('[data-sec="sec-orders"]'));
-        return;
-      }
-      rebuildCategorySelect();
-    }
-
-    function pickNetwork(net, btnEl) {
-      activeNet = net;
-      document.querySelectorAll(".net-chip").forEach((c) => c.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      rebuildCategorySelect();
-    }
-
-    function setLoggedIn(loggedIn) {
-      document.getElementById("guestHeader").style.display = loggedIn ? "none" : "block";
-      document.getElementById("guestScreen").classList.toggle("hidden", loggedIn);
-      document.getElementById("panelScreen").classList.toggle("active", loggedIn);
-    }
-
-    function openSec(secId, btnEl) {
-      document.querySelectorAll(".page-sec").forEach((s) => s.classList.remove("active"));
-      document.querySelectorAll(".sb-item[data-sec]").forEach((b) => b.classList.remove("active"));
+    function openSection(secId, btnEl) {
+      document.querySelectorAll(".sec-view").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll(".side-link").forEach((b) => b.classList.remove("active"));
       document.getElementById(secId).classList.add("active");
       if (btnEl) btnEl.classList.add("active");
     }
 
-    function drawSidebarStats() {
-      document.getElementById("sbUser").textContent = accountObj?.username || "-";
-      document.getElementById("sbOrdersCount").textContent = String(ordersList.length);
-      document.getElementById("sbBalance").textContent = `$${Number(accountObj?.balance || 0).toFixed(4)}`;
+    function onQuickSearch() {
+      const q = document.getElementById("quickSearch").value || "";
+      document.getElementById("srvFilterText").value = q;
+      if (document.getElementById("sec-services").classList.contains("active")) {
+        drawServices();
+      }
     }
 
-    function drawTopups() {
-      const tb = document.getElementById("topupsTbody");
-      if (!topupsList.length) {
-        tb.innerHTML = `<tr><td colspan="4" class="muted">No payments yet.</td></tr>`;
+    function renderTopStats() {
+      document.getElementById("topUser").textContent = customerObj?.username || "-";
+      document.getElementById("topOrders").textContent = String(ordersCache.length);
+      document.getElementById("topBalance").textContent = `$${Number(customerObj?.balance || 0).toFixed(4)}`;
+    }
+
+    function setOrderTab(mode) {
+      orderMode = mode;
+      document.getElementById("tabOrderNew").classList.toggle("active", mode === "new");
+      document.getElementById("tabOrderFav").classList.toggle("active", mode === "fav");
+      rebuildCategories();
+    }
+
+    function pickNet(net, btnEl) {
+      activeNet = net;
+      document.querySelectorAll(".net-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      rebuildCategories();
+    }
+
+    function matchesNet(s) {
+      if (activeNet === "ALL") return true;
+      const t = `${s.category || ""} ${s.name || ""}`.toLowerCase();
+      if (activeNet === "twitter") return t.includes("twitter") || t.includes(" x ");
+      return t.includes(activeNet);
+    }
+
+    function rebuildCategories(prefCat = "__ALL__", prefSrv = "") {
+      const pool = (orderMode === "fav" ? servicesCache.filter((s) => Boolean(s.refill)) : servicesCache).filter(matchesNet);
+      const cats = [...new Set(pool.map((s) => s.category).filter(Boolean))];
+      const catSel = document.getElementById("catSelect");
+      catSel.innerHTML = `<option value="__ALL__">All Categories (${pool.length})</option>` +
+        cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      catSel.value = [...catSel.options].some((o) => o.value === prefCat) ? prefCat : "__ALL__";
+      fillServices(catSel.value, pool, prefSrv);
+    }
+
+    function fillServices(cat, pool = null, prefSrv = "") {
+      const base = pool || (orderMode === "fav" ? servicesCache.filter((s) => Boolean(s.refill)) : servicesCache).filter(matchesNet);
+      const list = cat === "__ALL__" ? base : base.filter((s) => s.category === cat);
+      const sel = document.getElementById("srvSelect");
+
+      if (!list.length) {
+        sel.innerHTML = `<option value="">No services</option>`;
+        onSrvChange();
         return;
       }
-      tb.innerHTML = topupsList.map((t) => {
-        const cls = t.status === "approved" ? "pill-ok" : "pill-pending";
-        return `
-          <tr>
-            <td>$${Number(t.amount || 0).toFixed(4)}</td>
-            <td>${t.method || "-"}</td>
-            <td><span class="pill ${cls}">${t.status}</span></td>
-            <td class="muted">${t.id}</td>
-          </tr>
-        `;
-      }).join("");
+
+      sel.innerHTML = list.map((s) =>
+        `<option value="${s.id}">${s.id} — ${s.name} — $${Number(s.sellRate || 0).toFixed(4)}</option>`
+      ).join("");
+
+      if (prefSrv && [...sel.options].some((o) => o.value === String(prefSrv))) {
+        sel.value = String(prefSrv);
+      }
+      onSrvChange();
+    }
+
+    function onCatChange() {
+      fillServices(document.getElementById("catSelect").value);
+    }
+
+    function onSrvChange() {
+      const id = Number(document.getElementById("srvSelect").value);
+      const srv = servicesCache.find((s) => Number(s.id) === id);
+      if (!srv) {
+        document.getElementById("srvDesc").textContent = "Select a service to view details.";
+        calcCharge();
+        return;
+      }
+      document.getElementById("srvDesc").textContent =
+        `Service ID: #${srv.id}\n` +
+        `Rate per 1000: $${Number(srv.sellRate || 0).toFixed(6)}\n` +
+        `Min: ${srv.min} | Max: ${srv.max}\n` +
+        `Refill: ${srv.refill ? "Yes" : "No"} | Cancel: ${srv.cancel ? "Yes" : "No"}`;
+      calcCharge();
+    }
+
+    function calcCharge() {
+      const id = Number(document.getElementById("srvSelect").value);
+      const qty = Number(document.getElementById("orderQty").value) || 0;
+      const srv = servicesCache.find((s) => Number(s.id) === id);
+      const total = ((Number(srv?.sellRate || 0)) * qty) / 1000;
+      document.getElementById("chargeVal").textContent = `$${total.toFixed(4)}`;
+    }
+
+    function drawServices() {
+      const cat = document.getElementById("srvCatFilter").value;
+      const q = (document.getElementById("srvFilterText").value || "").trim().toLowerCase();
+      const tb = document.getElementById("srvBody");
+      const rows = servicesCache.filter((s) => {
+        const okC = cat === "__ALL__" || s.category === cat;
+        const okQ = !q || String(s.id).includes(q) || String(s.name || "").toLowerCase().includes(q);
+        return okC && okQ;
+      }).slice(0, 250);
+
+      if (!rows.length) {
+        tb.innerHTML = `<tr><td colspan="6" class="muted">No matching services.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = rows.map((s) => `
+        <tr>
+          <td>${s.id}</td>
+          <td>${s.name}</td>
+          <td><strong>$${Number(s.sellRate || 0).toFixed(4)}</strong></td>
+          <td>${s.min}</td>
+          <td>${s.max}</td>
+          <td><button class="btn-mini" onclick="pickService(${s.id})">Use</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function pickService(id) {
+      const srv = servicesCache.find((s) => Number(s.id) === Number(id));
+      if (!srv) return;
+      activeNet = "ALL";
+      document.querySelectorAll(".net-btn").forEach((b) => b.classList.toggle("active", b.dataset.net === "ALL"));
+      rebuildCategories("__ALL__", String(srv.id));
+      if (Number(document.getElementById("orderQty").value) < Number(srv.min)) {
+        document.getElementById("orderQty").value = Number(srv.min) || 100;
+      }
+      onSrvChange();
+      openSection("sec-order", document.querySelector('[data-sec="sec-order"]'));
     }
 
     function drawOrders() {
-      const tb = document.getElementById("ordersTbody");
-      if (!ordersList.length) {
+      const tb = document.getElementById("ordersBody");
+      if (!ordersCache.length) {
         tb.innerHTML = `<tr><td colspan="7" class="muted">No orders yet.</td></tr>`;
         return;
       }
-      tb.innerHTML = ordersList.map((o) => {
+      tb.innerHTML = ordersCache.map((o) => {
         const pid = o.provider_order_id || "";
         return `
           <tr>
@@ -1422,153 +1228,30 @@ POST /api/topup</div>
             <td><div class="clip" title="${o.link}">${o.link}</div></td>
             <td>${o.quantity}</td>
             <td>$${Number(o.final_cost || 0).toFixed(4)}</td>
-            <td><span class="pill pill-ok" id="ord-st-${pid}">${o.status || "submitted"}</span></td>
-            <td>${pid ? `<button class="btn btn-sm btn-light" onclick="checkStatus('${pid}')">Status</button>` : "-"}</td>
+            <td><span class="badge badge-ok" id="st-${pid}">${o.status || "submitted"}</span></td>
+            <td>${pid ? `<button class="btn-mini" onclick="checkStatus('${pid}')">Status</button>` : "-"}</td>
           </tr>
         `;
       }).join("");
     }
 
-    function drawServices() {
-      const cat = document.getElementById("srvFilterCat").value;
-      const q = (document.getElementById("srvSearch").value || "").trim().toLowerCase();
-      const tb = document.getElementById("srvTbody");
-
-      const list = servicesList.filter((s) => {
-        const okCat = cat === "__ALL__" || s.category === cat;
-        const okQ = !q || String(s.id).includes(q) || String(s.name || "").toLowerCase().includes(q);
-        return okCat && okQ;
-      }).slice(0, 250);
-
-      if (!list.length) {
-        tb.innerHTML = `<tr><td colspan="6" class="muted">No services found.</td></tr>`;
+    function drawTopups() {
+      const tb = document.getElementById("topupsBody");
+      if (!topupsCache.length) {
+        tb.innerHTML = `<tr><td colspan="4" class="muted">No payments yet.</td></tr>`;
         return;
       }
-
-      tb.innerHTML = list.map((s) => `
-        <tr>
-          <td>${s.id}</td>
-          <td>${s.name}</td>
-          <td><strong>$${Number(s.sellRate || 0).toFixed(4)}</strong></td>
-          <td>${s.min}</td>
-          <td>${s.max}</td>
-          <td><button class="btn btn-sm" onclick="useService(${s.id})">Select</button></td>
-        </tr>
-      `).join("");
-    }
-
-    function useService(id) {
-      const srv = servicesList.find((s) => Number(s.id) === Number(id));
-      if (!srv) return;
-      activeNet = "ALL";
-      document.querySelectorAll(".net-chip").forEach((c) => c.classList.toggle("active", c.dataset.net === "ALL"));
-      rebuildCategorySelect("__ALL__", String(srv.id));
-      if (Number(document.getElementById("orderQty").value) < Number(srv.min)) {
-        document.getElementById("orderQty").value = Number(srv.min) || 100;
-      }
-      onSrvChange();
-      openSec("sec-order", document.querySelector('[data-sec="sec-order"]'));
-    }
-
-    function matchesNetwork(srv) {
-      if (activeNet === "ALL") return true;
-      const hay = `${srv.category || ""} ${srv.name || ""}`.toLowerCase();
-      if (activeNet === "twitter") return hay.includes("twitter") || hay.includes(" x ");
-      if (activeNet === "tiktok") return hay.includes("tiktok") || hay.includes("tik tok");
-      if (activeNet === "traffic") return hay.includes("traffic") || hay.includes("seo") || hay.includes("backlink");
-      return hay.includes(activeNet);
-    }
-
-    function rebuildCategorySelect(preferredCat = "__ALL__", preferredSrvId = "") {
-      const basePool = orderMode === "fav"
-        ? servicesList.filter((s) => Boolean(s.refill))
-        : servicesList;
-      const filtered = basePool.filter(matchesNetwork);
-      const cats = [...new Set(filtered.map((s) => s.category).filter(Boolean))];
-
-      const selCat = document.getElementById("catSelect");
-      selCat.innerHTML = `<option value="__ALL__">All Categories (${filtered.length})</option>` +
-        cats.map((c) => `<option value="${c}">${c}</option>`).join("");
-
-      if (preferredCat && [...selCat.options].some((o) => o.value === preferredCat)) {
-        selCat.value = preferredCat;
-      } else {
-        selCat.value = "__ALL__";
-      }
-
-      fillServiceSelect(selCat.value, filtered, preferredSrvId);
-    }
-
-    function fillServiceSelect(cat, pool = null, preferredSrvId = "") {
-      const basePool = pool || (orderMode === "fav"
-        ? servicesList.filter((s) => Boolean(s.refill)).filter(matchesNetwork)
-        : servicesList.filter(matchesNetwork));
-
-      const list = cat === "__ALL__"
-        ? basePool
-        : basePool.filter((s) => s.category === cat);
-
-      const sel = document.getElementById("srvSelect");
-      if (!list.length) {
-        sel.innerHTML = `<option value="">No services</option>`;
-        onSrvChange();
-        return;
-      }
-
-      sel.innerHTML = list.map((s) =>
-        `<option value="${s.id}">${s.id} - ${s.name} - $${Number(s.sellRate || 0).toFixed(4)}</option>`
-      ).join("");
-
-      if (preferredSrvId && [...sel.options].some((o) => o.value === String(preferredSrvId))) {
-        sel.value = String(preferredSrvId);
-      }
-
-      onSrvChange();
-    }
-
-    function onCatChange() {
-      fillServiceSelect(document.getElementById("catSelect").value);
-    }
-
-    function onSrvChange() {
-      const id = Number(document.getElementById("srvSelect").value);
-      const srv = servicesList.find((s) => Number(s.id) === id);
-
-      if (!srv) {
-        document.getElementById("activeCatLabel").textContent = "No Service";
-        document.getElementById("infoCardTitle").textContent = "Service Details";
-        document.getElementById("avgTimeVal").textContent = "N/A";
-        document.getElementById("specStart").textContent = "N/A";
-        document.getElementById("specSpeed").textContent = "N/A";
-        document.getElementById("specGuaranteed").textContent = "N/A";
-        document.getElementById("specMinMax").textContent = "-";
-        document.getElementById("srvDescBox").textContent = "Select a service to view details.";
-        calcCharge();
-        return;
-      }
-
-      document.getElementById("activeCatLabel").textContent = srv.category || "Service";
-      document.getElementById("infoCardTitle").textContent = `${srv.id} ${srv.name}`;
-      document.getElementById("avgTimeVal").textContent = srv.average_time || "Instant - 24h";
-      document.getElementById("specStart").textContent = "Instant";
-      document.getElementById("specSpeed").textContent = "Fast";
-      document.getElementById("specGuaranteed").textContent = srv.refill ? "Refill Enabled" : "Standard";
-      document.getElementById("specMinMax").textContent = `${srv.min} / ${srv.max}`;
-      document.getElementById("srvDescBox").textContent =
-        `Service ID: #${srv.id}\n` +
-        `Rate per 1000: $${Number(srv.sellRate || 0).toFixed(6)}\n` +
-        `Min order: ${srv.min} | Max order: ${srv.max}\n` +
-        `Refill: ${srv.refill ? "Yes" : "No"} | Cancel: ${srv.cancel ? "Yes" : "No"}\n\n` +
-        `Please make sure the link is valid and public before submitting your order.`;
-      calcCharge();
-    }
-
-    function calcCharge() {
-      const id = Number(document.getElementById("srvSelect").value);
-      const qty = Number(document.getElementById("orderQty").value) || 0;
-      const srv = servicesList.find((s) => Number(s.id) === id);
-      const cost = ((Number(srv?.sellRate || 0)) * qty) / 1000;
-      document.getElementById("chargeVal").textContent = `$${cost.toFixed(4)}`;
+      tb.innerHTML = topupsCache.map((t) => {
+        const cls = t.status === "approved" ? "badge-ok" : "badge-pend";
+        return `
+          <tr>
+            <td>$${Number(t.amount || 0).toFixed(4)}</td>
+            <td>${t.method || "-"}</td>
+            <td><span class="badge ${cls}">${t.status}</span></td>
+            <td class="muted">${t.id}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     async function loadCatalog() {
@@ -1576,19 +1259,15 @@ POST /api/topup</div>
         const res = await fetch(`${API_BASE}/api/services`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to load services");
-
-        servicesList = data.services || [];
-        document.getElementById("srvCountText").textContent = `${servicesList.length} services`;
-
-        const allCats = [...new Set(servicesList.map((s) => s.category).filter(Boolean))];
-        document.getElementById("srvFilterCat").innerHTML =
-          `<option value="__ALL__">All Categories (${servicesList.length})</option>` +
-          allCats.map((c) => `<option value="${c}">${c}</option>`).join("");
-
-        rebuildCategorySelect();
+        servicesCache = data.services || [];
+        const cats = [...new Set(servicesCache.map((s) => s.category).filter(Boolean))];
+        document.getElementById("srvCatFilter").innerHTML =
+          `<option value="__ALL__">All Categories (${servicesCache.length})</option>` +
+          cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+        rebuildCategories();
         drawServices();
       } catch (err) {
-        showToast(err.message, "error");
+        notify(err.message, "error");
       }
     }
 
@@ -1598,7 +1277,7 @@ POST /api/topup</div>
       const remember = document.getElementById("rememberMe").checked;
 
       if (!username || password.length < 4) {
-        showToast("Enter username/email and password (min 4 chars)", "error");
+        notify("Enter username/email and password (min 4 chars)", "error");
         return;
       }
 
@@ -1615,25 +1294,21 @@ POST /api/topup</div>
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Login failed");
 
-        accountObj = data.customer;
-        ordersList = data.orders || [];
-        topupsList = data.topups || [];
-
-        if (remember) {
-          localStorage.setItem("rashq_user", accountObj.username);
-        } else {
-          localStorage.removeItem("rashq_user");
-        }
+        customerObj = data.customer;
+        ordersCache = data.orders || [];
+        topupsCache = data.topups || [];
+        if (remember) localStorage.setItem("rashq_user", customerObj.username);
+        else localStorage.removeItem("rashq_user");
 
         document.getElementById("loginPass").value = "";
-        drawSidebarStats();
+        renderTopStats();
         drawOrders();
         drawTopups();
         setLoggedIn(true);
         await loadCatalog();
-        showToast(`Welcome, ${accountObj.username}`, "success");
+        notify(`Welcome, ${customerObj.username}`, "success");
       } catch (err) {
-        showToast(err.message, "error");
+        notify(err.message, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "LOGIN";
@@ -1641,36 +1316,34 @@ POST /api/topup</div>
     }
 
     function doLogout() {
-      accountObj = null;
-      ordersList = [];
-      topupsList = [];
+      customerObj = null;
+      ordersCache = [];
+      topupsCache = [];
       localStorage.removeItem("rashq_user");
       document.getElementById("loginPass").value = "";
       setLoggedIn(false);
     }
 
-    async function syncAccount() {
-      if (!accountObj?.username) return;
+    async function syncState() {
+      if (!customerObj?.username) return;
       try {
-        const res = await fetch(`${API_BASE}/api/wallet/${encodeURIComponent(accountObj.username)}`);
+        const res = await fetch(`${API_BASE}/api/wallet/${encodeURIComponent(customerObj.username)}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Sync failed");
-
-        accountObj = data.customer;
-        ordersList = data.orders || [];
-        topupsList = data.topups || [];
-
-        drawSidebarStats();
+        customerObj = data.customer;
+        ordersCache = data.orders || [];
+        topupsCache = data.topups || [];
+        renderTopStats();
         drawOrders();
         drawTopups();
       } catch (err) {
-        showToast(err.message, "error");
+        notify(err.message, "error");
       }
     }
 
-    async function sendSingleOrder() {
-      if (!accountObj?.username) {
-        showToast("Please sign in first", "error");
+    async function submitOrder() {
+      if (!customerObj?.username) {
+        notify("Please sign in first", "error");
         return;
       }
       const service = Number(document.getElementById("srvSelect").value);
@@ -1678,133 +1351,118 @@ POST /api/topup</div>
       const quantity = Number(document.getElementById("orderQty").value);
 
       if (!service || !link || !Number.isInteger(quantity) || quantity <= 0) {
-        showToast("Enter service, link, and valid quantity", "error");
+        notify("Enter service, link, and valid quantity", "error");
         return;
       }
 
-      const btn = document.getElementById("sendOrderBtn");
+      const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
-      btn.textContent = "Submitting...";
+      btn.textContent = "SUBMITTING...";
 
       try {
         const res = await fetch(`${API_BASE}/api/order`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: accountObj.username, service, link, quantity })
+          body: JSON.stringify({ username: customerObj.username, service, link, quantity })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Order failed");
-
-        showToast(`Order placed (#${data.orderId})`, "success");
+        notify(`Order placed (#${data.orderId})`, "success");
         document.getElementById("orderLink").value = "";
-        await syncAccount();
+        await syncState();
       } catch (err) {
-        showToast(err.message, "error");
-        await syncAccount();
+        notify(err.message, "error");
+        await syncState();
       } finally {
         btn.disabled = false;
-        btn.textContent = "SUBMIT";
+        btn.textContent = "SUBMIT ORDER";
       }
     }
 
-    async function sendMassOrder() {
-      if (!accountObj?.username) {
-        showToast("Please sign in first", "error");
+    async function submitMassOrder() {
+      if (!customerObj?.username) {
+        notify("Please sign in first", "error");
         return;
       }
-      const raw = (document.getElementById("massLines").value || "").trim();
+      const raw = (document.getElementById("massInput").value || "").trim();
       if (!raw) {
-        showToast("Enter at least one order line", "error");
+        notify("Enter order lines first", "error");
         return;
       }
-
       const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const btn = document.getElementById("massSubmitBtn");
+      const btn = document.getElementById("massBtn");
       btn.disabled = true;
-      btn.textContent = "Processing...";
-
-      let okCount = 0;
+      btn.textContent = "PROCESSING...";
+      let ok = 0;
       for (const line of lines) {
-        const parts = line.split("|").map((p) => p.trim());
-        const service = Number(parts[0]);
-        const link = parts[1] || "";
-        const quantity = Number(parts[2]);
+        const [sid, link, qty] = line.split("|").map((x) => x.trim());
+        const service = Number(sid);
+        const quantity = Number(qty);
         if (!service || !link || !Number.isInteger(quantity) || quantity <= 0) continue;
-
         try {
           const res = await fetch(`${API_BASE}/api/order`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: accountObj.username, service, link, quantity })
+            body: JSON.stringify({ username: customerObj.username, service, link, quantity })
           });
-          if (res.ok) okCount++;
+          if (res.ok) ok++;
         } catch (_) {}
       }
-
       btn.disabled = false;
-      btn.textContent = "SUBMIT";
-      showToast(`Submitted ${okCount} of ${lines.length} orders`, okCount ? "success" : "error");
-      await syncAccount();
+      btn.textContent = "SUBMIT ORDER";
+      notify(`Submitted ${ok} of ${lines.length} orders`, ok ? "success" : "error");
+      await syncState();
     }
 
-    async function sendTopup() {
-      if (!accountObj?.username) {
-        showToast("Please sign in first", "error");
+    async function submitTopup() {
+      if (!customerObj?.username) {
+        notify("Please sign in first", "error");
         return;
       }
-      const amount = Number(document.getElementById("topupAmt").value);
-      const method = document.getElementById("topupWay").value;
-      const reference_note = (document.getElementById("topupNote").value || "").trim();
-
+      const amount = Number(document.getElementById("fundAmt").value);
+      const method = document.getElementById("fundMethod").value;
+      const reference_note = (document.getElementById("fundNote").value || "").trim();
       if (!Number.isFinite(amount) || amount <= 0) {
-        showToast("Enter a valid amount", "error");
+        notify("Enter a valid amount", "error");
         return;
       }
-
       try {
         const res = await fetch(`${API_BASE}/api/topup`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: accountObj.username, amount, method, reference_note })
+          body: JSON.stringify({ username: customerObj.username, amount, method, reference_note })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Top-up failed");
-
-        showToast("Top-up request submitted", "success");
-        document.getElementById("topupAmt").value = "";
-        document.getElementById("topupNote").value = "";
-        await syncAccount();
+        notify("Top-up request submitted", "success");
+        document.getElementById("fundAmt").value = "";
+        document.getElementById("fundNote").value = "";
+        await syncState();
       } catch (err) {
-        showToast(err.message, "error");
+        notify(err.message, "error");
       }
     }
 
     async function approveTopup() {
       const adminSecret = (document.getElementById("admSecret").value || "").trim();
       const topupId = (document.getElementById("admTopupId").value || "").trim();
-
       if (!adminSecret || !topupId) {
-        showToast("Enter admin secret and top-up ID", "error");
+        notify("Enter admin secret and top-up ID", "error");
         return;
       }
-
       try {
         const res = await fetch(`${API_BASE}/api/admin/topup/approve`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-admin-secret": adminSecret
-          },
+          headers: { "Content-Type": "application/json", "x-admin-secret": adminSecret },
           body: JSON.stringify({ topupId, adminSecret })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Approval failed");
-
-        showToast("Top-up approved", "success");
+        notify("Top-up approved", "success");
         document.getElementById("admTopupId").value = "";
-        await syncAccount();
+        await syncState();
       } catch (err) {
-        showToast(err.message, "error");
+        notify(err.message, "error");
       }
     }
 
@@ -1812,45 +1470,34 @@ POST /api/topup</div>
       try {
         const res = await fetch(`${API_BASE}/api/status/${encodeURIComponent(orderId)}`);
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Status error");
-
+        if (!res.ok) throw new Error(data.error || "Status failed");
         const st = data.status || JSON.stringify(data);
-        const badge = document.getElementById(`ord-st-${orderId}`);
-        if (badge) badge.textContent = st;
-        showToast(`Order #${orderId}: ${st}`, "success");
+        const b = document.getElementById(`st-${orderId}`);
+        if (b) b.textContent = st;
+        notify(`Order #${orderId}: ${st}`, "success");
       } catch (err) {
-        showToast(err.message, "error");
+        notify(err.message, "error");
       }
     }
 
-    function submitLocalTicket() {
-      const sub = (document.getElementById("ticketSub").value || "").trim();
-      const msg = (document.getElementById("ticketMsg").value || "").trim();
+    function addTicket() {
+      const sub = (document.getElementById("tSub").value || "").trim();
+      const msg = (document.getElementById("tMsg").value || "").trim();
       if (!sub || !msg) {
-        showToast("Enter ticket subject and message", "error");
+        notify("Enter subject and message", "error");
         return;
       }
-      ticketsList.unshift({
-        id: `T-${Date.now().toString().slice(-4)}`,
-        subject: sub,
-        status: "Open"
-      });
-      document.getElementById("ticketSub").value = "";
-      document.getElementById("ticketMsg").value = "";
-      const tb = document.getElementById("ticketsTbody");
-      tb.innerHTML = ticketsList.map((t) => `
-        <tr>
-          <td class="muted">${t.id}</td>
-          <td>${t.subject}</td>
-          <td><span class="pill pill-pending">${t.status}</span></td>
-        </tr>
-      `).join("");
-      showToast("Ticket recorded", "success");
+      ticketsCache.unshift({ id: `T-${Date.now().toString().slice(-4)}`, subject: sub, status: "Open" });
+      document.getElementById("tSub").value = "";
+      document.getElementById("tMsg").value = "";
+      document.getElementById("ticketsBody").innerHTML = ticketsCache.map((t) =>
+        `<tr><td class="muted">${t.id}</td><td>${t.subject}</td><td><span class="badge badge-pend">${t.status}</span></td></tr>`
+      ).join("");
+      notify("Ticket submitted", "success");
     }
 
-    (function bootApp() {
-      const savedUser = localStorage.getItem("rashq_user") || "";
-      document.getElementById("loginUser").value = savedUser;
+    (function init() {
+      document.getElementById("loginUser").value = localStorage.getItem("rashq_user") || "";
       setLoggedIn(false);
     })();
   </script>
