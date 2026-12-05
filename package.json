@@ -1,6 +1,7 @@
 {
   "name": "rashq-app",
   "version": "1.0.0",
+  "description": "Rashq SMM Panel Backend Proxy for JAP API v2 with 5% profit margin",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
