@@ -18,9 +18,7 @@
       --border: rgba(255, 255, 255, 0.1);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -31,10 +29,7 @@
       padding: 24px 16px;
     }
 
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-    }
+    .container { max-width: 980px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -49,16 +44,8 @@
       border-radius: 16px;
     }
 
-    .brand h1 {
-      margin: 0 0 4px;
-      font-size: 1.5rem;
-    }
-
-    .brand p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+    .brand h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .brand p { margin: 0; color: var(--muted); font-size: 0.92rem; }
 
     .status-pill {
       display: inline-flex;
@@ -72,32 +59,12 @@
       color: var(--muted);
     }
 
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--danger); }
 
-    .dot.ok {
-      background: var(--success);
-    }
-
-    .dot.err {
-      background: var(--danger);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 800px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--card);
@@ -106,21 +73,10 @@
       padding: 20px;
     }
 
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.15rem;
-    }
+    .card h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    .field { margin-bottom: 14px; }
 
-    .field {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--muted); }
 
     input, select, button {
       width: 100%;
@@ -131,15 +87,8 @@
       font-family: inherit;
     }
 
-    input, select {
-      background: var(--card-2);
-      color: var(--text);
-    }
-
-    input:focus, select:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
+    input, select { background: var(--card-2); color: var(--text); }
+    input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
     button {
       background: var(--accent);
@@ -150,14 +99,8 @@
       transition: background 0.15s ease;
     }
 
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-secondary {
       background: var(--card-2);
@@ -165,9 +108,7 @@
       margin-bottom: 12px;
     }
 
-    .btn-secondary:hover:not(:disabled) {
-      background: #223059;
-    }
+    .btn-secondary:hover:not(:disabled) { background: #223059; }
 
     .summary-box {
       background: var(--card-2);
@@ -209,9 +150,7 @@
       word-break: break-word;
     }
 
-    .alert.show {
-      display: block;
-    }
+    .alert.show { display: block; }
 
     .alert.success {
       background: rgba(34, 197, 94, 0.14);
@@ -317,6 +256,28 @@
     const submitOrderBtn = document.getElementById("submitOrderBtn");
     const orderAlert = document.getElementById("orderAlert");
 
+    function pickField(obj, keys, fallback = "") {
+      if (!obj || typeof obj !== "object") return fallback;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") {
+          return obj[k];
+        }
+      }
+      return fallback;
+    }
+
+    function normalizeService(raw) {
+      const id = pickField(raw, ["service", "id", "service_id", "code"], "");
+      const name = pickField(raw, ["name", "title", "service_name"], "خدمة بدون اسم");
+      const category = pickField(raw, ["category", "category_name", "group"], "-");
+      const rateRaw = pickField(raw, ["rate", "price", "charge", "cost", "rate_per_1000"], 0);
+      const min = pickField(raw, ["min", "min_quantity", "minQuantity"], "-");
+      const max = pickField(raw, ["max", "max_quantity", "maxQuantity"], "-");
+      const rate = Number(String(rateRaw).replace(/[^0-9.]/g, "")) || 0;
+
+      return { id: String(id), name: String(name), category: String(category), rate, min, max };
+    }
+
     function setConnectionStatus(state, text) {
       statusDot.className = "dot " + (state || "");
       statusText.textContent = text;
@@ -333,8 +294,8 @@
     }
 
     function getSelectedService() {
-      const id = serviceSelect.value;
-      return allServices.find((s) => String(s.service) === String(id)) || null;
+      const val = serviceSelect.value;
+      return allServices.find((s) => s.id === val) || null;
     }
 
     function calculateTotals() {
@@ -347,11 +308,10 @@
         return;
       }
 
-      const baseRatePer1000 = Number(service.rate) || 0;
-      const baseCost = (baseRatePer1000 / 1000) * qty;
+      const baseCost = (service.rate / 1000) * qty;
       const finalCost = baseCost * (1 + PROFIT_MARGIN);
 
-      baseRateDisplay.textContent = baseRatePer1000.toFixed(4);
+      baseRateDisplay.textContent = service.rate.toFixed(4);
       finalPriceDisplay.textContent = finalCost.toFixed(4);
     }
 
@@ -363,21 +323,18 @@
         return;
       }
 
-      const ratePer1000 = Number(service.rate) || 0;
-      const clientRatePer1000 = ratePer1000 * (1 + PROFIT_MARGIN);
+      const clientRatePer1000 = service.rate * (1 + PROFIT_MARGIN);
 
       serviceDetails.innerHTML =
-        `<strong>رقم الخدمة:</strong> ${service.service}<br>` +
-        `<strong>الفئة:</strong> ${service.category || "-"}<br>` +
-        `<strong>الحد الأدنى / الأقصى:</strong> ${service.min || "-"} / ${service.max || "-"}<br>` +
+        `<strong>رقم الخدمة:</strong> ${service.id || "غير متوفر"}<br>` +
+        `<strong>الفئة:</strong> ${service.category}<br>` +
+        `<strong>الحد الأدنى / الأقصى:</strong> ${service.min} / ${service.max}<br>` +
         `<strong>سعر الألف للعميل (+5%):</strong> ${clientRatePer1000.toFixed(4)}`;
 
-      if (service.min) {
-        quantityInput.min = service.min;
-      }
-      if (service.max) {
-        quantityInput.max = service.max;
-      }
+      const minNum = Number(service.min);
+      const maxNum = Number(service.max);
+      if (minNum > 0) quantityInput.min = minNum;
+      if (maxNum > 0) quantityInput.max = maxNum;
 
       calculateTotals();
     }
@@ -395,11 +352,10 @@
       }
 
       list.forEach((service) => {
-        const rate = Number(service.rate) || 0;
-        const clientRate = (rate * (1 + PROFIT_MARGIN)).toFixed(4);
+        const clientRate = (service.rate * (1 + PROFIT_MARGIN)).toFixed(4);
         const opt = document.createElement("option");
-        opt.value = service.service;
-        opt.textContent = `[#${service.service}] ${service.name} — $${clientRate}/1k`;
+        opt.value = service.id;
+        opt.textContent = `[#${service.id || "-"}] ${service.name} — $${clientRate}/1k`;
         serviceSelect.appendChild(opt);
       });
 
@@ -413,12 +369,11 @@
         return;
       }
 
-      const filtered = allServices.filter((s) => {
-        const idMatch = String(s.service || "").toLowerCase().includes(q);
-        const nameMatch = String(s.name || "").toLowerCase().includes(q);
-        const catMatch = String(s.category || "").toLowerCase().includes(q);
-        return idMatch || nameMatch || catMatch;
-      });
+      const filtered = allServices.filter((s) =>
+        s.id.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q)
+      );
 
       populateServicesDropdown(filtered);
     }
@@ -430,22 +385,21 @@
 
       try {
         const response = await fetch(`${BACKEND_URL}/api/services`);
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const data = await response.json();
-        allServices = Array.isArray(data) ? data : (Array.isArray(data.services) ? data.services : []);
+        const rawList = Array.isArray(data)
+          ? data
+          : (Array.isArray(data.services) ? data.services : (Array.isArray(data.data) ? data.data : []));
+
+        allServices = rawList.map(normalizeService);
 
         setConnectionStatus("ok", `متصل بالسيرفر (${allServices.length} خدمة)`);
         filterServices();
       } catch (err) {
         setConnectionStatus("err", "تعذر الاتصال بالسيرفر");
         serviceSelect.innerHTML = `<option value="">فشل تحميل الخدمات</option>`;
-        showAlert(
-          "error",
-          `تعذر جلب الخدمات من ${BACKEND_URL}/api/services\nتأكد من أن السيرفر يعمل وأن مسار /api/services مفعّل.`
-        );
+        showAlert("error", `تعذر جلب الخدمات من ${BACKEND_URL}/api/services`);
       } finally {
         reloadServicesBtn.disabled = false;
       }
@@ -472,7 +426,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            service: service.service,
+            service: service.id,
             link,
             quantity,
             profitMargin: PROFIT_MARGIN
@@ -480,7 +434,6 @@
         });
 
         const result = await response.json().catch(() => ({}));
-
         if (!response.ok || result.error) {
           throw new Error(result.error || `HTTP ${response.status}`);
         }
