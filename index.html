@@ -67,7 +67,7 @@
     }
     .stat-chip strong { color: #fde047; }
 
-    /* الهيكل الرئيسي: قائمة جانبية + محتوى */
+    /* الهيكل الرئيسي */
     .layout {
       display: grid;
       grid-template-columns: 230px 1fr;
@@ -113,7 +113,7 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* بطاقة اختيار الشبكة الاجتماعية */
+    /* بطاقة الشبكات الاجتماعية */
     .network-card {
       background: linear-gradient(135deg, #163a8a 0%, #1e40af 100%);
       color: #fff;
@@ -129,7 +129,6 @@
       margin-bottom: 12px;
       font-size: 0.85rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
     }
     .network-grid {
       display: grid;
@@ -155,7 +154,7 @@
       color: #fff;
     }
 
-    /* شبكة الطلب الجديد + المواصفات الجانبية */
+    /* شبكة الطلب */
     .order-grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
@@ -258,7 +257,7 @@
     }
     .btn-submit:hover { background: var(--blue); }
 
-    /* بطاقة تفاصيل الخدمة اليمنى */
+    /* بطاقة المواصفات */
     .spec-header {
       background: var(--navy);
       color: #fff;
@@ -319,7 +318,6 @@
       font-weight: 700;
       display: inline-block;
     }
-    .b-pending { background: #fef3c7; color: #92400e; }
     .b-progress { background: #dbeafe; color: #1e40af; }
     .b-done { background: #d1fae5; color: #065f46; }
 
@@ -362,7 +360,7 @@
       <div class="stat-chip">مرحباً: <strong id="topUser">ahmed_rashq</strong></div>
       <div class="stat-chip">إجمالي الطلبات: <strong id="topOrdersCount">0</strong></div>
       <div class="stat-chip">الرصيد الحالي: <strong id="topBalance">$25.00</strong></div>
-      <span class="margin-tag">هامش الربح: +5%</span>
+      <span class="margin-tag" id="connectionBadge">هامش الربح: +5%</span>
     </div>
   </header>
 
@@ -391,7 +389,6 @@
         </div>
 
         <div class="order-grid">
-          <!-- نموذج الطلب -->
           <div class="card">
             <div class="card-title">
               <span>إرسال طلب جديد</span>
@@ -440,7 +437,6 @@
             <button class="btn-submit" onclick="submitSingleOrder()">إرسال الطلب</button>
           </div>
 
-          <!-- بطاقة تفاصيل الخدمة الجانبية -->
           <div class="card">
             <div class="spec-header" id="specTitle">اختر خدمة لعرض التفاصيل</div>
             <div class="spec-grid">
@@ -568,6 +564,10 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    // ضع رابط الخادم الوسيط هنا بعد رفعه (مثال: "https://your-rashq-api.koyeb.app")
+    // إذا بقي فارغاً "" فسيعمل بالبيانات المحلية تلقائياً
+    const BACKEND_URL = "";
+
     // هامش الربح الافتراضي المعتمد: 5%
     const PROFIT_MARGIN = 0.05;
     const STORAGE_KEY = "rashq_smm_panel_v1";
@@ -577,7 +577,6 @@
       "Telegram", "X (Twitter)", "Snapchat", "Website Traffic"
     ];
 
-    // بيانات خدمات مبدئية قابلة للاستبدال تلقائياً من API المزوّد عند ربط الخادم
     const SERVICES = [
       { id: 101, network: "Instagram", category: "Instagram Followers", name: "متابعون إنستغرام جودة عالية [ضمان 30 يوم]", providerRate: 1.80, min: 50, max: 50000, start: "فوري", speed: "5k/يوم", refill: "30 يوماً", avg: "15 دقيقة", desc: "حسابات بجودة مستقرة. تأكد أن الحساب عام (Public) قبل الطلب." },
       { id: 102, network: "Instagram", category: "Instagram Likes", name: "إعجابات منشورات إنستغرام سريعة", providerRate: 0.60, min: 20, max: 100000, start: "فوري", speed: "10k/يوم", refill: "بدون ضمان", avg: "5 دقائق", desc: "أدخل رابط المنشور المباشر. لا تغيّر حالة الحساب أثناء التنفيذ." },
@@ -596,6 +595,19 @@
 
     let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
     let selectedNetwork = "الكل";
+
+    function detectNetwork(text = "") {
+      const t = text.toLowerCase();
+      if (t.includes("instagram")) return "Instagram";
+      if (t.includes("facebook")) return "Facebook";
+      if (t.includes("youtube")) return "YouTube";
+      if (t.includes("tiktok")) return "TikTok";
+      if (t.includes("telegram")) return "Telegram";
+      if (t.includes("twitter") || t.includes("x ")) return "X (Twitter)";
+      if (t.includes("snapchat")) return "Snapchat";
+      if (t.includes("traffic") || t.includes("website")) return "Website Traffic";
+      return "الكل";
+    }
 
     function sellRate(providerRate) {
       return Number((providerRate * (1 + PROFIT_MARGIN)).toFixed(4));
@@ -722,7 +734,23 @@
         `سعر المزوّد: $${calc.base.toFixed(2)} + ربح 5%: $${calc.profit.toFixed(2)}`;
     }
 
-    function submitSingleOrder() {
+    async function sendOrderToBackend(serviceId, link, quantity) {
+      if (!BACKEND_URL) {
+        return { orderId: Math.floor(100000 + Math.random() * 900000) };
+      }
+      const res = await fetch(`${BACKEND_URL}/api/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service: serviceId, link, quantity })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || "فشل إرسال الطلب إلى المزوّد");
+      }
+      return data;
+    }
+
+    async function submitSingleOrder() {
       const id = Number(document.getElementById("serviceSelect").value);
       const srv = SERVICES.find(s => s.id === id);
       const link = document.getElementById("orderLink").value.trim();
@@ -741,23 +769,28 @@
         return showToast("رصيدك غير كافٍ، يرجى شحن الرصيد أولاً");
       }
 
-      db.balance = Number((db.balance - calc.total).toFixed(4));
-      db.orders.unshift({
-        id: Math.floor(100000 + Math.random() * 900000),
-        serviceName: srv.name,
-        link,
-        qty,
-        charge: calc.total,
-        profit: calc.profit,
-        status: "قيد التنفيذ"
-      });
+      try {
+        const res = await sendOrderToBackend(srv.id, link, qty);
+        db.balance = Number((db.balance - calc.total).toFixed(4));
+        db.orders.unshift({
+          id: res.orderId,
+          serviceName: srv.name,
+          link,
+          qty,
+          charge: calc.total,
+          profit: calc.profit,
+          status: "قيد التنفيذ"
+        });
 
-      document.getElementById("orderLink").value = "";
-      saveDb();
-      showToast(`تم إنشاء الطلب بنجاح! الخصم: $${calc.total.toFixed(2)}`);
+        document.getElementById("orderLink").value = "";
+        saveDb();
+        showToast(`تم إنشاء الطلب #${res.orderId} بنجاح! الخصم: $${calc.total.toFixed(2)}`);
+      } catch (err) {
+        showToast("خطأ: " + err.message);
+      }
     }
 
-    function submitMassOrder() {
+    async function submitMassOrder() {
       const lines = document.getElementById("massInput").value.split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) return showToast("أدخل سطراً واحداً على الأقل");
 
@@ -772,17 +805,20 @@
 
         const calc = calcOrderPrice(srv.providerRate, qty);
         if (db.balance >= calc.total) {
-          db.balance = Number((db.balance - calc.total).toFixed(4));
-          db.orders.unshift({
-            id: Math.floor(100000 + Math.random() * 900000),
-            serviceName: srv.name,
-            link,
-            qty,
-            charge: calc.total,
-            profit: calc.profit,
-            status: "قيد التنفيذ"
-          });
-          created++;
+          try {
+            const res = await sendOrderToBackend(srv.id, link, qty);
+            db.balance = Number((db.balance - calc.total).toFixed(4));
+            db.orders.unshift({
+              id: res.orderId,
+              serviceName: srv.name,
+              link,
+              qty,
+              charge: calc.total,
+              profit: calc.profit,
+              status: "قيد التنفيذ"
+            });
+            created++;
+          } catch (_) {}
         }
       }
 
@@ -856,12 +892,44 @@
       `).join("");
     }
 
+    async function loadLiveServicesIfConfigured() {
+      if (!BACKEND_URL) return;
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/services`);
+        const data = await res.json();
+        if (Array.isArray(data.services) && data.services.length) {
+          SERVICES.splice(0, SERVICES.length, ...data.services.map(s => ({
+            id: s.id,
+            network: detectNetwork(s.category || s.name),
+            category: s.category || "عام",
+            name: s.name,
+            providerRate: s.providerRate,
+            min: s.min,
+            max: s.max,
+            start: "حسب الخدمة",
+            speed: "حسب الخدمة",
+            refill: s.refill ? "مدعوم" : "حسب الوصف",
+            avg: "تلقائي",
+            desc: `النوع: ${s.type || "Default"} — السعر شامل 5% هامش ربح.`
+          })));
+          document.getElementById("connectionBadge").textContent = "متصل بالمزوّد (+5%)";
+          populateCategories();
+          populateServices();
+          renderServicesTable();
+          showToast("تم جلب الخدمات الحية من المزوّد (+5%)");
+        }
+      } catch (e) {
+        console.warn("تعذر الاتصال بالخادم الحي، تم الإبقاء على القائمة المحلية:", e);
+      }
+    }
+
     // تشغيل أولي
     renderNetworks();
     populateCategories();
     populateServices();
     renderServicesTable();
     renderHeaderAndTables();
+    loadLiveServicesIfConfigured();
   </script>
 </body>
 </html>
