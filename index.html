@@ -3,599 +3,898 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رشق (Rashq) — لوحة خدمات SMM</title>
+  <title>رشق | Rashq SMM Panel</title>
   <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121827;
+      --card-2: #182033;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --primary: #7c5cff;
+      --primary-hover: #6846f5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: linear-gradient(180deg, #163a8a 0%, #1d4ed8 45%, #1e3a8a 100%);
-      color: #ffffff;
+      background: radial-gradient(circle at top right, rgba(124, 92, 255, 0.14), transparent 40%),
+                  var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px;
+      padding: 20px 14px 50px;
     }
 
-    .wrap {
-      max-width: 980px;
+    .container {
+      max-width: 1050px;
       margin: 0 auto;
     }
 
-    .top-bar {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 14px;
-      padding: 16px 20px;
-      margin-bottom: 16px;
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      border-radius: 16px;
+      margin-bottom: 18px;
     }
 
-    .top-bar h1 {
-      margin: 0 0 6px;
+    .brand h1 {
       font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .top-bar p {
-      margin: 0 0 12px;
-      font-size: 0.92rem;
-      color: #dbeafe;
-    }
-
-    .status-badge {
-      display: inline-block;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 12px;
-      border-radius: 999px;
+    .brand p {
+      color: var(--muted);
       font-size: 0.88rem;
-      color: #86efac;
+      margin-top: 4px;
     }
 
-    .status-badge.error {
-      color: #fca5a5;
+    .wallet-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 14px;
     }
 
-    /* أزرار أقسام المنصات (مثل JAP) */
-    .platform-tabs {
+    .balance-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .balance-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .login-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .login-bar input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 14px;
-      padding: 12px;
+      margin-bottom: 18px;
     }
 
     .tab-btn {
-      width: auto;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      background: rgba(15, 23, 42, 0.35);
-      color: #eff6ff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-weight: 600;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
       cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: 0.2s;
     }
 
+    .tab-btn.active,
     .tab-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
-    .tab-btn.active {
-      background: #ffffff;
-      color: #1d4ed8;
-      border-color: #ffffff;
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
     }
 
-    .stack {
+    .panel.active {
+      display: block;
+    }
+
+    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
     }
 
-    @media (max-width: 780px) {
-      .stack {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .box {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .box-title {
-      margin: 0 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-      font-size: 1.1rem;
-    }
-
-    .group {
-      margin-bottom: 13px;
+    .form-group {
+      margin-bottom: 14px;
     }
 
     label {
       display: block;
       margin-bottom: 6px;
       font-size: 0.9rem;
-      color: #eff6ff;
+      color: #cbd5e1;
     }
 
-    input, select, button.full-btn {
+    input,
+    select,
+    textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 0.95rem;
-      font-family: inherit;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      outline: none;
     }
 
-    input, select {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
     }
 
-    button.full-btn {
-      background: #ffffff;
-      color: #1d4ed8;
+    .btn {
+      background: var(--primary);
+      color: #fff;
       border: none;
-      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 10px;
       cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: 0.2s;
     }
 
-    button.full-btn:hover:not(:disabled) {
-      background: #eff6ff;
+    .btn:hover {
+      background: var(--primary-hover);
     }
 
-    button.full-btn:disabled {
-      opacity: 0.65;
+    .btn:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
-    .btn-refresh {
-      background: rgba(255, 255, 255, 0.2) !important;
-      color: #ffffff !important;
-      border: 1px solid rgba(255, 255, 255, 0.35) !important;
-      margin-bottom: 12px;
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
     }
 
-    .btn-refresh:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.28) !important;
+    .btn-success {
+      background: var(--success);
+      color: #062116;
     }
 
-    .info-card {
-      background: rgba(15, 23, 42, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 0.88rem;
-      line-height: 1.7;
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
     }
 
-    .price-line {
+    .summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .summary-row {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .service-meta {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      text-align: right;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--warning);
+    }
+
+    .badge-approved,
+    .badge-submitted,
+    .badge-completed {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      max-width: 460px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 999;
       font-size: 0.92rem;
     }
 
-    .price-line.total {
-      margin-bottom: 0;
-      padding-top: 7px;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-      font-weight: 700;
-      font-size: 1rem;
-      color: #fde047;
-    }
-
-    .msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      display: none;
-      white-space: pre-wrap;
-    }
-
-    .msg.show {
+    .toast.show {
       display: block;
     }
 
-    .msg.ok {
-      background: rgba(34, 197, 94, 0.25);
-      border: 1px solid #86efac;
+    .toast.error {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: #3b1419;
     }
 
-    .msg.err {
-      background: rgba(239, 68, 68, 0.25);
-      border: 1px solid #fca5a5;
+    .toast.success {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: #0d2e24;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .link-truncate {
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top-bar">
-      <h1>رشق (Rashq)</h1>
-      <p>لوحة خدمات SMM — هامش ربح ثابت 5%</p>
-      <div class="status-badge" id="statusBadge">جاري الاتصال بالسيرفر...</div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>⚡ رشق — Rashq SMM</h1>
+        <p>نظام إدارة الطلبات والأرصدة مع هامش ربح تلقائي 5%</p>
+      </div>
+      <div class="wallet-box">
+        <div>
+          <div class="balance-label">المستخدم الحالي</div>
+          <div id="headerUsername" style="font-weight: 700;">غير مسجّل</div>
+        </div>
+        <div>
+          <div class="balance-label">الرصيد المتاح</div>
+          <div id="headerBalance" class="balance-value">$0.0000</div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="refreshWallet()">تحديث</button>
+      </div>
+    </header>
+
+    <div class="login-bar">
+      <input
+        type="text"
+        id="usernameInput"
+        placeholder="أدخل اسم المستخدم (مثال: ahmed_rashq)"
+      />
+      <input
+        type="text"
+        id="apiBaseInput"
+        placeholder="رابط السيرفر (مثال: https://rashq-app-production.up.railway.app)"
+        style="max-width: 340px;"
+      />
+      <button class="btn" id="loginBtn" onclick="loginUser()">دخول / فتح الحساب</button>
     </div>
 
-    <!-- شريط أقسام المنصات -->
-    <div class="platform-tabs" id="platformTabs">
-      <button type="button" class="tab-btn active" data-platform="all">الكل</button>
-      <button type="button" class="tab-btn" data-platform="tiktok">تيك توك (TikTok)</button>
-      <button type="button" class="tab-btn" data-platform="telegram">تليكرام (Telegram)</button>
-      <button type="button" class="tab-btn" data-platform="instagram">إنستغرام (Instagram)</button>
-      <button type="button" class="tab-btn" data-platform="youtube">يوتيوب (YouTube)</button>
-      <button type="button" class="tab-btn" data-platform="facebook">فيسبوك (Facebook)</button>
-      <button type="button" class="tab-btn" data-platform="x">إكس / تويتر (X)</button>
-      <button type="button" class="tab-btn" data-platform="other">أقسام أخرى</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="orderTab" onclick="switchTab('orderTab', this)">طلب جديد</button>
+      <button class="tab-btn" data-tab="topupTab" onclick="switchTab('topupTab', this)">شحن الرصيد</button>
+      <button class="tab-btn" data-tab="ordersHistoryTab" onclick="switchTab('ordersHistoryTab', this)">سجل الطلبات</button>
+      <button class="tab-btn" data-tab="adminTab" onclick="switchTab('adminTab', this)">اعتماد الشحن (أدمن)</button>
     </div>
 
-    <div class="stack">
-      <div class="box">
-        <h2 class="box-title">1. اختيار الخدمة</h2>
+    <!-- تبويب طلب جديد -->
+    <section id="orderTab" class="panel active">
+      <div class="grid-2">
+        <div>
+          <div class="form-group">
+            <label for="categoryFilter">تصفية حسب الفئة / المنصة</label>
+            <select id="categoryFilter" onchange="populateServicesDropdown()">
+              <option value="__ALL__">جميع الفئات</option>
+            </select>
+          </div>
 
-        <button type="button" class="full-btn btn-refresh" id="refreshBtn">تحديث قائمة الخدمات</button>
+          <div class="form-group">
+            <label for="serviceSelect">اختر الخدمة</label>
+            <select id="serviceSelect" onchange="updateOrderCalculation()">
+              <option value="">جاري تحميل الخدمات...</option>
+            </select>
+          </div>
 
-        <div class="group">
-          <label for="categoryFilter">الفئة التفصيلية داخل القسم</label>
-          <select id="categoryFilter">
-            <option value="">كل الفئات</option>
-          </select>
+          <div class="form-group">
+            <label for="orderLink">الرابط (Link)</label>
+            <input type="url" id="orderLink" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="orderQuantity">الكمية (Quantity)</label>
+            <input type="number" id="orderQuantity" min="1" step="1" value="100" oninput="updateOrderCalculation()" />
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>سعر الألف للعميل (شامل 5%):</span>
+              <span id="calcSellRate">$0.000000</span>
+            </div>
+            <div class="summary-row">
+              <span>التكلفة الإجمالية للطلب:</span>
+              <span id="calcTotalCost">$0.0000</span>
+            </div>
+          </div>
+
+          <button class="btn" id="submitOrderBtn" onclick="submitOrder()" style="width: 100%;">
+            إرسال الطلب الآن
+          </button>
         </div>
 
-        <div class="group">
-          <label for="searchBox">بحث باسم الخدمة أو رقمها</label>
-          <input type="text" id="searchBox" placeholder="مثال: Followers, Views, 9373..." />
-        </div>
-
-        <div class="group">
-          <label for="serviceList">الخدمة (<span id="filteredCount">0</span>)</label>
-          <select id="serviceList">
-            <option value="">جاري تحميل الخدمات...</option>
-          </select>
-        </div>
-
-        <div class="info-card">
-          <div><strong>رقم الخدمة:</strong> <span id="infoId">-</span></div>
-          <div><strong>الفئة:</strong> <span id="infoCategory">-</span></div>
-          <div><strong>الحد الأدنى / الأقصى:</strong> <span id="infoMinMax">-</span></div>
-          <div><strong>سعر الألف للعميل (+5%):</strong> <span id="infoClientRate">0.0000</span></div>
+        <div>
+          <div class="service-meta" id="serviceDetailsBox">
+            <strong>تفاصيل الخدمة المحددة:</strong>
+            <p class="muted" style="margin-top: 6px;">اختر خدمة من القائمة لعرض الحد الأدنى والأقصى والخصائص.</p>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="box">
-        <h2 class="box-title">2. إنشاء طلب جديد</h2>
-
-        <form id="orderForm">
-          <div class="group">
-            <label for="linkInput">الرابط (Link)</label>
-            <input type="url" id="linkInput" required placeholder="https://..." />
+    <!-- تبويب شحن الرصيد -->
+    <section id="topupTab" class="panel">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-bottom: 12px;">إرسال طلب شحن رصيد</h3>
+          <div class="form-group">
+            <label for="topupAmount">المبلغ ($)</label>
+            <input type="number" id="topupAmount" min="0.01" step="0.01" placeholder="10.00" />
           </div>
-
-          <div class="group">
-            <label for="qtyInput">الكمية (Quantity)</label>
-            <input type="number" id="qtyInput" required min="1" step="1" value="100" />
+          <div class="form-group">
+            <label for="topupMethod">وسيلة الدفع / التحويل</label>
+            <select id="topupMethod">
+              <option value="zaincash">زين كاش (ZainCash)</option>
+              <option value="mastercard_rafidain">ماستر كارد / مصرف الرافدين</option>
+              <option value="usdt">USDT (TRC20 / BEP20)</option>
+              <option value="manual">تحويل يدوي آخر</option>
+            </select>
           </div>
-
-          <div class="info-card" style="margin-bottom: 14px;">
-            <div class="price-line">
-              <span>سعر المزوّد لكل 1000:</span>
-              <span id="baseRate">0.0000</span>
-            </div>
-            <div class="price-line">
-              <span>نسبة الربح:</span>
-              <span>5%</span>
-            </div>
-            <div class="price-line total">
-              <span>السعر النهائي (شامل 5%):</span>
-              <span id="finalTotal">0.0000</span>
-            </div>
+          <div class="form-group">
+            <label for="topupNote">رقم العملية أو ملاحظة مرجعية</label>
+            <input type="text" id="topupNote" placeholder="مثال: رقم حوالة أو اسم المرسل" />
           </div>
+          <button class="btn" onclick="submitTopup()">إرسال طلب الشحن</button>
+        </div>
 
-          <button type="submit" class="full-btn" id="sendOrderBtn">إرسال الطلب</button>
-        </form>
-
-        <div class="msg" id="resultMsg"></div>
+        <div>
+          <h3 style="margin-bottom: 12px;">سجل طلبات الشحن الخاصة بك</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المبلغ</th>
+                  <th>الوسيلة</th>
+                  <th>الحالة</th>
+                  <th>المعرّف (ID)</th>
+                </tr>
+              </thead>
+              <tbody id="topupsTableBody">
+                <tr><td colspan="4" class="muted">سجّل الدخول لعرض طلبات الشحن.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- تبويب سجل الطلبات -->
+    <section id="ordersHistoryTab" class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <h3>سجل طلباتك</h3>
+        <button class="btn btn-sm btn-outline" onclick="refreshWallet()">تحديث السجل</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>الخدمة</th>
+              <th>الرابط</th>
+              <th>الكمية</th>
+              <th>التكلفة</th>
+              <th>الحالة</th>
+              <th>فحص</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <tr><td colspan="7" class="muted">سجّل الدخول لعرض طلباتك.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تبويب اعتماد الشحن (أدمن) -->
+    <section id="adminTab" class="panel">
+      <h3 style="margin-bottom: 12px;">اعتماد طلبات الشحن (إدارة)</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="adminSecretInput">رمز الأدمن (ADMIN_SECRET)</label>
+          <input type="password" id="adminSecretInput" placeholder="أدخل رمز الأدمن" />
+        </div>
+        <div class="form-group">
+          <label for="adminTopupIdInput">معرّف طلب الشحن (Topup ID)</label>
+          <input type="text" id="adminTopupIdInput" placeholder="الصق ID طلب الشحن هنا" />
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="approveTopup()">اعتماد وإضافة الرصيد</button>
+      <p class="muted" style="margin-top: 10px;">
+        يمكنك نسخ ID أي طلب شحن يظهر في جدول طلبات الشحن ثم اعتماده هنا لإضافة المبلغ مباشرة إلى رصيد العميل.
+      </p>
+    </section>
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
-    const BACKEND_URL = "https://rashq-app-production.up.railway.app";
-    const PROFIT_MARGIN = 0.05;
+    const DEFAULT_API_BASE = "https://rashq-app-production.up.railway.app";
+    let allServices = [];
+    let currentCustomer = null;
+    let currentOrders = [];
+    let currentTopups = [];
 
-    let servicesData = [];
-    let activePlatform = "all";
+    function getApiBase() {
+      const raw = (document.getElementById("apiBaseInput").value || "").trim();
+      return (raw || DEFAULT_API_BASE).replace(/\/+$/, "");
+    }
 
-    const statusBadge = document.getElementById("statusBadge");
-    const platformTabs = document.getElementById("platformTabs");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const searchBox = document.getElementById("searchBox");
-    const serviceList = document.getElementById("serviceList");
-    const filteredCount = document.getElementById("filteredCount");
+    function showToast(message, type = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.className = `toast show ${type}`;
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.className = "toast";
+      }, 4200);
+    }
 
-    const infoId = document.getElementById("infoId");
-    const infoCategory = document.getElementById("infoCategory");
-    const infoMinMax = document.getElementById("infoMinMax");
-    const infoClientRate = document.getElementById("infoClientRate");
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
 
-    const orderForm = document.getElementById("orderForm");
-    const linkInput = document.getElementById("linkInput");
-    const qtyInput = document.getElementById("qtyInput");
-    const baseRate = document.getElementById("baseRate");
-    const finalTotal = document.getElementById("finalTotal");
-    const sendOrderBtn = document.getElementById("sendOrderBtn");
-    const resultMsg = document.getElementById("resultMsg");
-
-    function pickValue(obj, keys, fallback = "") {
-      if (!obj || typeof obj !== "object") return fallback;
-      for (const key of keys) {
-        if (obj[key] !== undefined && obj[key] !== null && obj[key] !== "") {
-          return obj[key];
-        }
+    function renderWalletHeader() {
+      const unameEl = document.getElementById("headerUsername");
+      const balEl = document.getElementById("headerBalance");
+      if (!currentCustomer) {
+        unameEl.textContent = "غير مسجّل";
+        balEl.textContent = "$0.0000";
+        return;
       }
-      return fallback;
+      unameEl.textContent = currentCustomer.username;
+      balEl.textContent = `$${Number(currentCustomer.balance || 0).toFixed(4)}`;
     }
 
-    function detectPlatform(category, name) {
-      const text = `${category} ${name}`.toLowerCase();
-      if (text.includes("tiktok") || text.includes("تيك توك")) return "tiktok";
-      if (text.includes("telegram") || text.includes("تليكرام") || text.includes("تيليجرام")) return "telegram";
-      if (text.includes("instagram") || text.includes("انستغرام") || text.includes("انستا")) return "instagram";
-      if (text.includes("youtube") || text.includes("يوتيوب")) return "youtube";
-      if (text.includes("facebook") || text.includes("فيسبوك")) return "facebook";
-      if (text.includes("twitter") || text.includes(" x ") || text.startsWith("x ") || text.includes("تويتر")) return "x";
-      return "other";
+    function renderTopupsTable() {
+      const tbody = document.getElementById("topupsTableBody");
+      if (!currentCustomer) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">سجّل الدخول لعرض طلبات الشحن.</td></tr>`;
+        return;
+      }
+      if (!currentTopups.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">لا توجد طلبات شحن حالياً.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = currentTopups
+        .map((t) => {
+          const badgeClass = t.status === "approved" ? "badge-approved" : "badge-pending";
+          return `
+            <tr>
+              <td>$${Number(t.amount || 0).toFixed(4)}</td>
+              <td>${t.method || "-"}</td>
+              <td><span class="badge ${badgeClass}">${t.status}</span></td>
+              <td class="muted">${t.id}</td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
-    function cleanService(item) {
-      const id = pickValue(item, ["service", "id", "service_id", "code"], "");
-      const name = pickValue(item, ["name", "title", "service_name"], "خدمة");
-      const category = pickValue(item, ["category", "category_name", "group"], "-");
-      const rawRate = pickValue(item, ["rate", "price", "charge", "cost"], 0);
-      const min = pickValue(item, ["min", "min_quantity", "minQuantity"], "-");
-      const max = pickValue(item, ["max", "max_quantity", "maxQuantity"], "-");
-      const rate = Number(String(rawRate).replace(/[^0-9.]/g, "")) || 0;
-      const platform = detectPlatform(String(category), String(name));
-
-      return {
-        id: String(id),
-        name: String(name),
-        category: String(category),
-        rate,
-        min,
-        max,
-        platform
-      };
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      if (!currentCustomer) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">سجّل الدخول لعرض طلباتك.</td></tr>`;
+        return;
+      }
+      if (!currentOrders.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">لا توجد طلبات حتى الآن.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = currentOrders
+        .map((o) => {
+          const provId = o.provider_order_id || "";
+          return `
+            <tr>
+              <td>${provId || o.id}</td>
+              <td>${o.service_name || o.service_id}</td>
+              <td><div class="link-truncate" title="${o.link}">${o.link}</div></td>
+              <td>${o.quantity}</td>
+              <td>$${Number(o.final_cost || 0).toFixed(4)}</td>
+              <td><span class="badge badge-submitted" id="order-status-${provId}">${o.status || "submitted"}</span></td>
+              <td>
+                ${
+                  provId
+                    ? `<button class="btn btn-sm btn-outline" onclick="checkOrderStatus('${provId}')">حالة</button>`
+                    : "-"
+                }
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
-    function setStatus(text, isError = false) {
-      statusBadge.textContent = text;
-      statusBadge.classList.toggle("error", isError);
-    }
-
-    function showMsg(text, isError = false) {
-      resultMsg.textContent = text;
-      resultMsg.className = "msg show " + (isError ? "err" : "ok");
-    }
-
-    function hideMsg() {
-      resultMsg.className = "msg";
-      resultMsg.textContent = "";
-    }
-
-    function getCurrentService() {
-      return servicesData.find((s) => s.id === serviceList.value) || null;
-    }
-
-    function updatePriceCalc() {
-      const srv = getCurrentService();
-      const qty = Number(qtyInput.value) || 0;
-
-      if (!srv || qty <= 0) {
-        baseRate.textContent = "0.0000";
-        finalTotal.textContent = "0.0000";
+    async function loginUser() {
+      const username = (document.getElementById("usernameInput").value || "").trim();
+      const apiBase = getApiBase();
+      if (!username) {
+        showToast("يرجى إدخال اسم المستخدم أولاً", "error");
         return;
       }
 
-      const rawCost = (srv.rate / 1000) * qty;
-      const finalCost = rawCost * (1 + PROFIT_MARGIN);
-
-      baseRate.textContent = srv.rate.toFixed(4);
-      finalTotal.textContent = finalCost.toFixed(4);
-    }
-
-    function updateServiceInfo() {
-      const srv = getCurrentService();
-      if (!srv) {
-        infoId.textContent = "-";
-        infoCategory.textContent = "-";
-        infoMinMax.textContent = "-";
-        infoClientRate.textContent = "0.0000";
-        updatePriceCalc();
-        return;
-      }
-
-      const rateWithMargin = srv.rate * (1 + PROFIT_MARGIN);
-      infoId.textContent = srv.id || "غير متوفر";
-      infoCategory.textContent = srv.category;
-      infoMinMax.textContent = `${srv.min} / ${srv.max}`;
-      infoClientRate.textContent = rateWithMargin.toFixed(4);
-
-      const minNum = Number(srv.min);
-      const maxNum = Number(srv.max);
-      if (minNum > 0) qtyInput.min = minNum;
-      if (maxNum > 0) qtyInput.max = maxNum;
-
-      updatePriceCalc();
-    }
-
-    function rebuildCategoriesDropdown() {
-      const basePool = activePlatform === "all"
-        ? servicesData
-        : servicesData.filter((s) => s.platform === activePlatform);
-
-      const uniqueCats = [...new Set(basePool.map((s) => s.category).filter(Boolean))];
-      const prevVal = categoryFilter.value;
-
-      categoryFilter.innerHTML = `<option value="">كل الفئات (${basePool.length})</option>`;
-      uniqueCats.forEach((cat) => {
-        const opt = document.createElement("option");
-        opt.value = cat;
-        opt.textContent = cat;
-        categoryFilter.appendChild(opt);
-      });
-
-      if (uniqueCats.includes(prevVal)) {
-        categoryFilter.value = prevVal;
-      } else {
-        categoryFilter.value = "";
-      }
-    }
-
-    function renderSelect(list) {
-      serviceList.innerHTML = "";
-      filteredCount.textContent = list.length;
-
-      if (!list.length) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "لا توجد خدمات مطابقة";
-        serviceList.appendChild(opt);
-        updateServiceInfo();
-        return;
-      }
-
-      list.forEach((srv) => {
-        const clientRate = (srv.rate * (1 + PROFIT_MARGIN)).toFixed(4);
-        const opt = document.createElement("option");
-        opt.value = srv.id;
-        opt.textContent = `[#${srv.id || "-"}] ${srv.name} — $${clientRate}/1k`;
-        serviceList.appendChild(opt);
-      });
-
-      updateServiceInfo();
-    }
-
-    function applyFilters() {
-      const query = searchBox.value.trim().toLowerCase();
-      const selectedCat = categoryFilter.value;
-
-      const matches = servicesData.filter((srv) => {
-        const platformOk = activePlatform === "all" || srv.platform === activePlatform;
-        const catOk = !selectedCat || srv.category === selectedCat;
-        const searchOk = !query ||
-          srv.id.toLowerCase().includes(query) ||
-          srv.name.toLowerCase().includes(query) ||
-          srv.category.toLowerCase().includes(query);
-
-        return platformOk && catOk && searchOk;
-      });
-
-      renderSelect(matches);
-    }
-
-    async function fetchServices() {
-      refreshBtn.disabled = true;
-      setStatus("جاري الاتصال بالسيرفر...");
-      serviceList.innerHTML = `<option value="">جاري تحميل الخدمات...</option>`;
+      localStorage.setItem("rashq_username", username);
+      localStorage.setItem("rashq_api_base", apiBase);
 
       try {
-        const res = await fetch(`${BACKEND_URL}/api/services`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
+        const res = await fetch(`${apiBase}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username })
+        });
         const data = await res.json();
-        const arr = Array.isArray(data)
-          ? data
-          : (Array.isArray(data.services) ? data.services : (Array.isArray(data.data) ? data.data : []));
+        if (!res.ok) throw new Error(data.error || "تعذر تسجيل الدخول");
 
-        servicesData = arr.map(cleanService);
-        setStatus(`متصل بالسيرفر (${servicesData.length} خدمة)`);
-        rebuildCategoriesDropdown();
-        applyFilters();
+        currentCustomer = data.customer;
+        currentOrders = data.orders || [];
+        currentTopups = data.topups || [];
+
+        renderWalletHeader();
+        renderTopupsTable();
+        renderOrdersTable();
+        showToast(`تم تسجيل الدخول بحساب ${currentCustomer.username}`, "success");
       } catch (err) {
-        setStatus("تعذر الاتصال بالسيرفر", true);
-        serviceList.innerHTML = `<option value="">فشل تحميل الخدمات</option>`;
-        showMsg(`تعذر جلب الخدمات من ${BACKEND_URL}/api/services`, true);
-      } finally {
-        refreshBtn.disabled = false;
+        showToast(err.message, "error");
       }
     }
 
-    platformTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
+    async function refreshWallet() {
+      if (!currentCustomer?.username) {
+        await loginUser();
+        return;
+      }
+      try {
+        const res = await fetch(`${getApiBase()}/api/wallet/${encodeURIComponent(currentCustomer.username)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "تعذر تحديث المحفظة");
 
-      activePlatform = btn.dataset.platform;
-      platformTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+        currentCustomer = data.customer;
+        currentOrders = data.orders || [];
+        currentTopups = data.topups || [];
 
-      rebuildCategoriesDropdown();
-      applyFilters();
-    });
+        renderWalletHeader();
+        renderTopupsTable();
+        renderOrdersTable();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
 
-    orderForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      hideMsg();
+    async function loadServices() {
+      const select = document.getElementById("serviceSelect");
+      try {
+        const res = await fetch(`${getApiBase()}/api/services`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "تعذر تحميل الخدمات");
 
-      const srv = getCurrentService();
-      const link = linkInput.value.trim();
-      const quantity = Number(qtyInput.value);
+        allServices = data.services || [];
+        const categories = [...new Set(allServices.map((s) => s.category).filter(Boolean))];
+        const catSelect = document.getElementById("categoryFilter");
+        catSelect.innerHTML = `<option value="__ALL__">جميع الفئات (${allServices.length})</option>` +
+          categories.map((c) => `<option value="${c}">${c}</option>`).join("");
 
-      if (!srv) {
-        showMsg("يرجى اختيار خدمة أولاً.", true);
+        populateServicesDropdown();
+      } catch (err) {
+        select.innerHTML = `<option value="">فشل تحميل الخدمات</option>`;
+        showToast(err.message, "error");
+      }
+    }
+
+    function populateServicesDropdown() {
+      const selectedCat = document.getElementById("categoryFilter").value;
+      const select = document.getElementById("serviceSelect");
+      const filtered = selectedCat === "__ALL__"
+        ? allServices
+        : allServices.filter((s) => s.category === selectedCat);
+
+      if (!filtered.length) {
+        select.innerHTML = `<option value="">لا توجد خدمات في هذه الفئة</option>`;
+        updateOrderCalculation();
         return;
       }
 
-      sendOrderBtn.disabled = true;
-      sendOrderBtn.textContent = "جاري إرسال الطلب...";
+      select.innerHTML = filtered
+        .map(
+          (s) =>
+            `<option value="${s.id}">#${s.id} - ${s.name} ($${Number(s.sellRate).toFixed(4)} / 1k)</option>`
+        )
+        .join("");
+
+      updateOrderCalculation();
+    }
+
+    function updateOrderCalculation() {
+      const serviceId = Number(document.getElementById("serviceSelect").value);
+      const qty = Number(document.getElementById("orderQuantity").value) || 0;
+      const srv = allServices.find((s) => Number(s.id) === serviceId);
+
+      const detailsBox = document.getElementById("serviceDetailsBox");
+      if (!srv) {
+        document.getElementById("calcSellRate").textContent = "$0.000000";
+        document.getElementById("calcTotalCost").textContent = "$0.0000";
+        detailsBox.innerHTML = `<strong>تفاصيل الخدمة المحددة:</strong><p class="muted" style="margin-top: 6px;">لا توجد خدمة محددة.</p>`;
+        return;
+      }
+
+      const sellRate = Number(srv.sellRate) || 0;
+      const totalCost = (sellRate * qty) / 1000;
+
+      document.getElementById("calcSellRate").textContent = `$${sellRate.toFixed(6)}`;
+      document.getElementById("calcTotalCost").textContent = `$${totalCost.toFixed(4)}`;
+
+      detailsBox.innerHTML = `
+        <strong>تفاصيل الخدمة #${srv.id}</strong>
+        <div style="margin-top: 8px;">
+          <div><strong>الاسم:</strong> ${srv.name}</div>
+          <div><strong>الفئة:</strong> ${srv.category || "-"}</div>
+          <div><strong>الحد الأدنى:</strong> ${srv.min} | <strong>الحد الأقصى:</strong> ${srv.max}</div>
+          <div><strong>إعادة تعبئة (Refill):</strong> ${srv.refill ? "متاحة" : "غير متاحة"}</div>
+          <div><strong>إلغاء (Cancel):</strong> ${srv.cancel ? "متاح" : "غير متاح"}</div>
+        </div>
+      `;
+    }
+
+    async function submitOrder() {
+      if (!currentCustomer?.username) {
+        showToast("يرجى تسجيل الدخول أولاً لإرسال طلب", "error");
+        return;
+      }
+
+      const service = document.getElementById("serviceSelect").value;
+      const link = (document.getElementById("orderLink").value || "").trim();
+      const quantity = Number(document.getElementById("orderQuantity").value);
+
+      if (!service || !link || !Number.isInteger(quantity) || quantity <= 0) {
+        showToast("يرجى اختيار خدمة وإدخال رابط وكمية صحيحة", "error");
+        return;
+      }
+
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري إرسال الطلب...";
 
       try {
-        const res = await fetch(`${BACKEND_URL}/api/order`, {
+        const res = await fetch(`${getApiBase()}/api/order`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            service: srv.id,
+            username: currentCustomer.username,
+            service: Number(service),
             link,
-            quantity,
-            profitMargin: PROFIT_MARGIN
+            quantity
           })
         });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "فشل إرسال الطلب");
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.error) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-
-        const orderId = data.order ?? data.id ?? "تم";
-        showMsg(`تم إرسال الطلب بنجاح. رقم الطلب: ${orderId}`, false);
-        orderForm.reset();
-        qtyInput.value = "100";
-        updatePriceCalc();
+        showToast(`تم تنفيذ الطلب بنجاح! رقم الطلب: ${data.orderId}`, "success");
+        document.getElementById("orderLink").value = "";
+        await refreshWallet();
       } catch (err) {
-        showMsg(`فشل إرسال الطلب: ${err.message}`, true);
+        showToast(err.message, "error");
+        await refreshWallet();
       } finally {
-        sendOrderBtn.disabled = false;
-        sendOrderBtn.textContent = "إرسال الطلب";
+        btn.disabled = false;
+        btn.textContent = "إرسال الطلب الآن";
       }
-    });
+    }
 
-    refreshBtn.addEventListener("click", fetchServices);
-    categoryFilter.addEventListener("change", applyFilters);
-    searchBox.addEventListener("input", applyFilters);
-    serviceList.addEventListener("change", updateServiceInfo);
-    qtyInput.addEventListener("input", updatePriceCalc);
+    async function submitTopup() {
+      if (!currentCustomer?.username) {
+        showToast("يرجى تسجيل الدخول أولاً لإرسال طلب شحن", "error");
+        return;
+      }
 
-    fetchServices();
+      const amount = Number(document.getElementById("topupAmount").value);
+      const method = document.getElementById("topupMethod").value;
+      const reference_note = (document.getElementById("topupNote").value || "").trim();
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast("يرجى إدخال مبلغ شحن صحيح أكبر من صفر", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getApiBase()}/api/topup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: currentCustomer.username,
+            amount,
+            method,
+            reference_note
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "تعذر إرسال طلب الشحن");
+
+        showToast("تم إرسال طلب الشحن بنجاح وهو بانتظار الاعتماد", "success");
+        document.getElementById("topupAmount").value = "";
+        document.getElementById("topupNote").value = "";
+        await refreshWallet();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function approveTopup() {
+      const adminSecret = (document.getElementById("adminSecretInput").value || "").trim();
+      const topupId = (document.getElementById("adminTopupIdInput").value || "").trim();
+
+      if (!adminSecret || !topupId) {
+        showToast("يرجى إدخال رمز الأدمن ومعرّف طلب الشحن (Topup ID)", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getApiBase()}/api/admin/topup/approve`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-secret": adminSecret
+          },
+          body: JSON.stringify({ topupId, adminSecret })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "فشل اعتماد طلب الشحن");
+
+        showToast("تم اعتماد الشحن وإضافة الرصيد للعميل بنجاح", "success");
+        document.getElementById("adminTopupIdInput").value = "";
+        await refreshWallet();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function checkOrderStatus(orderId) {
+      try {
+        const res = await fetch(`${getApiBase()}/api/status/${encodeURIComponent(orderId)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "تعذر جلب حالة الطلب");
+
+        const statusText = data.status || JSON.stringify(data);
+        const badge = document.getElementById(`order-status-${orderId}`);
+        if (badge) badge.textContent = statusText;
+        showToast(`حالة الطلب #${orderId}: ${statusText}`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    (function init() {
+      const savedApi = localStorage.getItem("rashq_api_base") || DEFAULT_API_BASE;
+      const savedUser = localStorage.getItem("rashq_username") || "";
+      document.getElementById("apiBaseInput").value = savedApi;
+      document.getElementById("usernameInput").value = savedUser;
+
+      loadServices();
+      if (savedUser) {
+        loginUser();
+      }
+    })();
   </script>
 </body>
 </html>
