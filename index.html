@@ -557,11 +557,16 @@
 
         <div class="auth-form-pane">
           <h3>تسجيل الدخول</h3>
-          <p class="hint">أدخل اسم المستخدم أو البريد الإلكتروني للوصول إلى حسابك</p>
+          <p class="hint">أدخل اسم المستخدم أو البريد الإلكتروني وكلمة المرور للوصول إلى حسابك</p>
 
           <div class="field">
             <label for="loginUserInput">اسم المستخدم أو البريد الإلكتروني</label>
             <input type="text" id="loginUserInput" placeholder="مثال: ahmedalesiny2@gmail.com" />
+          </div>
+
+          <div class="field">
+            <label for="loginPasswordInput">كلمة المرور</label>
+            <input type="password" id="loginPasswordInput" placeholder="أدخل كلمة المرور (4 أحرف على الأقل)" />
           </div>
 
           <button class="btn" id="enterBtn" onclick="doLogin()" style="width: 100%; padding: 11px;">
@@ -1025,10 +1030,16 @@
       }
     }
 
-    async function doLogin(savedUsername = "") {
-      const username = (savedUsername || document.getElementById("loginUserInput").value || "").trim();
+    async function doLogin() {
+      const username = (document.getElementById("loginUserInput").value || "").trim();
+      const password = document.getElementById("loginPasswordInput").value || "";
+
       if (!username) {
         notify("أدخل اسم المستخدم أو البريد الإلكتروني", "error");
+        return;
+      }
+      if (!password || password.length < 4) {
+        notify("أدخل كلمة مرور لا تقل عن 4 أحرف", "error");
         return;
       }
 
@@ -1042,7 +1053,7 @@
         const res = await fetch(`${API_BASE}/api/auth/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username })
+          body: JSON.stringify({ username, password })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "تعذر تسجيل الدخول");
@@ -1052,6 +1063,7 @@
         topupsData = data.topups || [];
 
         localStorage.setItem("rashq_user", account.username);
+        document.getElementById("loginPasswordInput").value = "";
         drawWallet();
         drawOrders();
         drawTopups();
@@ -1073,6 +1085,7 @@
       ordersData = [];
       topupsData = [];
       localStorage.removeItem("rashq_user");
+      document.getElementById("loginPasswordInput").value = "";
       setScreen(false);
     }
 
@@ -1214,9 +1227,6 @@
       const savedUser = localStorage.getItem("rashq_user") || "";
       document.getElementById("loginUserInput").value = savedUser;
       setScreen(false);
-      if (savedUser) {
-        doLogin(savedUser);
-      }
     })();
   </script>
 </body>
