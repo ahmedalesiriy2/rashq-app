@@ -6,88 +6,113 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
-const PROFIT_MARGIN = 0.05; // هامش الربح المعتمد 5%
-
-// ضع بيانات المزوّد في متغيرات البيئة عند الاستضافة
 const SMM_API_URL = process.env.SMM_API_URL || "https://justanotherpanel.com/api/v2";
 const SMM_API_KEY = process.env.SMM_API_KEY || "";
+const PROFIT_MARGIN = 0.05; // هامش الربح الثابت: 5%
 
-async function callSmmApi(params) {
+async function callJapApi(paramsObj) {
   if (!SMM_API_KEY) {
-    throw new Error("SMM_API_KEY غير مضبوط في متغيرات البيئة");
+    throw new Error("مفتاح SMM_API_KEY غير مضبوط في متغيرات البيئة على الخادم");
   }
-  const body = new URLSearchParams({ key: SMM_API_KEY, ...params });
-  const res = await fetch(SMM_API_URL, {
+
+  const formBody = new URLSearchParams({
+    key: SMM_API_KEY,
+    ...paramsObj
+  });
+
+  const response = await fetch(SMM_API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body
+    body: formBody.toString()
   });
-  return res.json();
+
+  if (!response.ok) {
+    throw new Error(`فشل الاتصال بواجهة المزوّد (HTTP ${response.status})`);
+  }
+
+  return response.json();
 }
 
-// جلب الخدمات مع إضافة هامش ربح 5% تلقائياً
+app.get("/", (req, res) => {
+  res.json({
+    ok: true,
+    platform: "Rashq SMM Backend",
+    provider: "JustAnotherPanel (JAP)",
+    profitMargin: `${PROFIT_MARGIN * 100}%`
+  });
+});
+
 app.get("/api/services", async (req, res) => {
   try {
-    const data = await callSmmApi({ action: "services" });
-    if (!Array.isArray(data)) {
-      return res.status(400).json({ error: "تعذر جلب الخدمات من المزوّد", raw: data });
+    const rawServices = await callJapApi({ action: "services" });
+
+    if (!Array.isArray(rawServices)) {
+      return res.status(400).json({ error: rawServices.error || "استجابة غير متوقعة من المزوّد" });
     }
-    const services = data.map((s) => {
-      const providerRate = Number(s.rate || 0);
-      const sellRate = Number((providerRate * (1 + PROFIT_MARGIN)).toFixed(4));
+
+    const services = rawServices.map((srv) => {
+      const providerRate = Number(srv.rate) || 0;
+      const sellRate = Number((providerRate * (1 + PROFIT_MARGIN)).toFixed(6));
       return {
-        id: Number(s.service),
-        name: s.name,
-        category: s.category,
-        type: s.type,
+        id: Number(srv.service),
+        name: srv.name,
+        category: srv.category,
+        type: srv.type,
         providerRate,
         sellRate,
-        min: Number(s.min || 10),
-        max: Number(s.max || 100000),
-        refill: Boolean(s.refill)
+        profitMargin: PROFIT_MARGIN,
+        min: Number(srv.min) || 1,
+        max: Number(srv.max) || 100000,
+        refill: Boolean(srv.refill),
+        cancel: Boolean(srv.cancel)
       };
     });
-    res.json({ margin: PROFIT_MARGIN, services });
+
+    res.json({ services });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// إرسال طلب جديد إلى مزوّد SMM
 app.post("/api/order", async (req, res) => {
   try {
     const { service, link, quantity } = req.body;
     if (!service || !link || !quantity) {
-      return res.status(400).json({ error: "يرجى إرسال service و link و quantity" });
+      return res.status(400).json({ error: "يرجى إرسال service وlink وquantity" });
     }
-    const result = await callSmmApi({
+
+    const data = await callJapApi({
       action: "add",
       service: String(service),
       link: String(link),
       quantity: String(quantity)
     });
-    if (result.error) {
-      return res.status(400).json({ error: result.error });
+
+    if (data.error) {
+      return res.status(400).json({ error: data.error });
     }
-    res.json({ orderId: result.order, raw: result });
+
+    res.json({
+      orderId: data.order,
+      providerResponse: data
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// متابعة حالة طلب
 app.get("/api/status/:orderId", async (req, res) => {
   try {
-    const result = await callSmmApi({
+    const data = await callJapApi({
       action: "status",
       order: req.params.orderId
     });
-    res.json(result);
+    res.json(data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`Rashq SMM bridge running on port ${PORT}`);
+  console.log(`Rashq server running on port ${PORT}`);
 });
