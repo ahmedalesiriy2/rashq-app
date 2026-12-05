@@ -19,17 +19,16 @@
     }
 
     .wrap {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
-    /* القسم 1: الهيدر وحالة الاتصال */
     .top-bar {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 14px;
       padding: 16px 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .top-bar h1 {
@@ -57,7 +56,40 @@
       color: #fca5a5;
     }
 
-    /* تقسيم بسيط وواضح: بطاقتان تحت بعض أو جنب بعض حسب الشاشة */
+    /* أزرار أقسام المنصات (مثل JAP) */
+    .platform-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .tab-btn {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      background: rgba(15, 23, 42, 0.35);
+      color: #eff6ff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1d4ed8;
+      border-color: #ffffff;
+    }
+
     .stack {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -95,7 +127,7 @@
       color: #eff6ff;
     }
 
-    input, select, button {
+    input, select, button.full-btn {
       width: 100%;
       padding: 10px 12px;
       border-radius: 9px;
@@ -109,7 +141,7 @@
       border: 1px solid #cbd5e1;
     }
 
-    button {
+    button.full-btn {
       background: #ffffff;
       color: #1d4ed8;
       border: none;
@@ -117,24 +149,24 @@
       cursor: pointer;
     }
 
-    button:hover:not(:disabled) {
+    button.full-btn:hover:not(:disabled) {
       background: #eff6ff;
     }
 
-    button:disabled {
+    button.full-btn:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
 
     .btn-refresh {
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.2) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.35) !important;
       margin-bottom: 12px;
     }
 
     .btn-refresh:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.28) !important;
     }
 
     .info-card {
@@ -188,33 +220,50 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- القسم الأول: العنوان وحالة السيرفر -->
     <div class="top-bar">
       <h1>رشق (Rashq)</h1>
       <p>لوحة خدمات SMM — هامش ربح ثابت 5%</p>
       <div class="status-badge" id="statusBadge">جاري الاتصال بالسيرفر...</div>
     </div>
 
+    <!-- شريط أقسام المنصات -->
+    <div class="platform-tabs" id="platformTabs">
+      <button type="button" class="tab-btn active" data-platform="all">الكل</button>
+      <button type="button" class="tab-btn" data-platform="tiktok">تيك توك (TikTok)</button>
+      <button type="button" class="tab-btn" data-platform="telegram">تليكرام (Telegram)</button>
+      <button type="button" class="tab-btn" data-platform="instagram">إنستغرام (Instagram)</button>
+      <button type="button" class="tab-btn" data-platform="youtube">يوتيوب (YouTube)</button>
+      <button type="button" class="tab-btn" data-platform="facebook">فيسبوك (Facebook)</button>
+      <button type="button" class="tab-btn" data-platform="x">إكس / تويتر (X)</button>
+      <button type="button" class="tab-btn" data-platform="other">أقسام أخرى</button>
+    </div>
+
     <div class="stack">
-      <!-- القسم الثاني: البحث واختيار الخدمة -->
       <div class="box">
         <h2 class="box-title">1. اختيار الخدمة</h2>
 
-        <button type="button" class="btn-refresh" id="refreshBtn">تحديث قائمة الخدمات</button>
+        <button type="button" class="full-btn btn-refresh" id="refreshBtn">تحديث قائمة الخدمات</button>
 
         <div class="group">
-          <label for="searchBox">بحث باسم الخدمة أو رقمها</label>
-          <input type="text" id="searchBox" placeholder="مثال: Instagram, Followers, 123..." />
+          <label for="categoryFilter">الفئة التفصيلية داخل القسم</label>
+          <select id="categoryFilter">
+            <option value="">كل الفئات</option>
+          </select>
         </div>
 
         <div class="group">
-          <label for="serviceList">الخدمة</label>
+          <label for="searchBox">بحث باسم الخدمة أو رقمها</label>
+          <input type="text" id="searchBox" placeholder="مثال: Followers, Views, 9373..." />
+        </div>
+
+        <div class="group">
+          <label for="serviceList">الخدمة (<span id="filteredCount">0</span>)</label>
           <select id="serviceList">
             <option value="">جاري تحميل الخدمات...</option>
           </select>
         </div>
 
-        <div class="info-card" id="serviceInfo">
+        <div class="info-card">
           <div><strong>رقم الخدمة:</strong> <span id="infoId">-</span></div>
           <div><strong>الفئة:</strong> <span id="infoCategory">-</span></div>
           <div><strong>الحد الأدنى / الأقصى:</strong> <span id="infoMinMax">-</span></div>
@@ -222,7 +271,6 @@
         </div>
       </div>
 
-      <!-- القسم الثالث: تفاصيل الطلب وحساب السعر -->
       <div class="box">
         <h2 class="box-title">2. إنشاء طلب جديد</h2>
 
@@ -252,7 +300,7 @@
             </div>
           </div>
 
-          <button type="submit" id="sendOrderBtn">إرسال الطلب</button>
+          <button type="submit" class="full-btn" id="sendOrderBtn">إرسال الطلب</button>
         </form>
 
         <div class="msg" id="resultMsg"></div>
@@ -265,11 +313,15 @@
     const PROFIT_MARGIN = 0.05;
 
     let servicesData = [];
+    let activePlatform = "all";
 
     const statusBadge = document.getElementById("statusBadge");
+    const platformTabs = document.getElementById("platformTabs");
     const refreshBtn = document.getElementById("refreshBtn");
+    const categoryFilter = document.getElementById("categoryFilter");
     const searchBox = document.getElementById("searchBox");
     const serviceList = document.getElementById("serviceList");
+    const filteredCount = document.getElementById("filteredCount");
 
     const infoId = document.getElementById("infoId");
     const infoCategory = document.getElementById("infoCategory");
@@ -294,6 +346,17 @@
       return fallback;
     }
 
+    function detectPlatform(category, name) {
+      const text = `${category} ${name}`.toLowerCase();
+      if (text.includes("tiktok") || text.includes("تيك توك")) return "tiktok";
+      if (text.includes("telegram") || text.includes("تليكرام") || text.includes("تيليجرام")) return "telegram";
+      if (text.includes("instagram") || text.includes("انستغرام") || text.includes("انستا")) return "instagram";
+      if (text.includes("youtube") || text.includes("يوتيوب")) return "youtube";
+      if (text.includes("facebook") || text.includes("فيسبوك")) return "facebook";
+      if (text.includes("twitter") || text.includes(" x ") || text.startsWith("x ") || text.includes("تويتر")) return "x";
+      return "other";
+    }
+
     function cleanService(item) {
       const id = pickValue(item, ["service", "id", "service_id", "code"], "");
       const name = pickValue(item, ["name", "title", "service_name"], "خدمة");
@@ -302,6 +365,7 @@
       const min = pickValue(item, ["min", "min_quantity", "minQuantity"], "-");
       const max = pickValue(item, ["max", "max_quantity", "maxQuantity"], "-");
       const rate = Number(String(rawRate).replace(/[^0-9.]/g, "")) || 0;
+      const platform = detectPlatform(String(category), String(name));
 
       return {
         id: String(id),
@@ -309,7 +373,8 @@
         category: String(category),
         rate,
         min,
-        max
+        max,
+        platform
       };
     }
 
@@ -374,8 +439,32 @@
       updatePriceCalc();
     }
 
+    function rebuildCategoriesDropdown() {
+      const basePool = activePlatform === "all"
+        ? servicesData
+        : servicesData.filter((s) => s.platform === activePlatform);
+
+      const uniqueCats = [...new Set(basePool.map((s) => s.category).filter(Boolean))];
+      const prevVal = categoryFilter.value;
+
+      categoryFilter.innerHTML = `<option value="">كل الفئات (${basePool.length})</option>`;
+      uniqueCats.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        categoryFilter.appendChild(opt);
+      });
+
+      if (uniqueCats.includes(prevVal)) {
+        categoryFilter.value = prevVal;
+      } else {
+        categoryFilter.value = "";
+      }
+    }
+
     function renderSelect(list) {
       serviceList.innerHTML = "";
+      filteredCount.textContent = list.length;
 
       if (!list.length) {
         const opt = document.createElement("option");
@@ -397,18 +486,20 @@
       updateServiceInfo();
     }
 
-    function applySearch() {
+    function applyFilters() {
       const query = searchBox.value.trim().toLowerCase();
-      if (!query) {
-        renderSelect(servicesData);
-        return;
-      }
+      const selectedCat = categoryFilter.value;
 
-      const matches = servicesData.filter((srv) =>
-        srv.id.toLowerCase().includes(query) ||
-        srv.name.toLowerCase().includes(query) ||
-        srv.category.toLowerCase().includes(query)
-      );
+      const matches = servicesData.filter((srv) => {
+        const platformOk = activePlatform === "all" || srv.platform === activePlatform;
+        const catOk = !selectedCat || srv.category === selectedCat;
+        const searchOk = !query ||
+          srv.id.toLowerCase().includes(query) ||
+          srv.name.toLowerCase().includes(query) ||
+          srv.category.toLowerCase().includes(query);
+
+        return platformOk && catOk && searchOk;
+      });
 
       renderSelect(matches);
     }
@@ -429,7 +520,8 @@
 
         servicesData = arr.map(cleanService);
         setStatus(`متصل بالسيرفر (${servicesData.length} خدمة)`);
-        applySearch();
+        rebuildCategoriesDropdown();
+        applyFilters();
       } catch (err) {
         setStatus("تعذر الاتصال بالسيرفر", true);
         serviceList.innerHTML = `<option value="">فشل تحميل الخدمات</option>`;
@@ -438,6 +530,18 @@
         refreshBtn.disabled = false;
       }
     }
+
+    platformTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+
+      activePlatform = btn.dataset.platform;
+      platformTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      rebuildCategoriesDropdown();
+      applyFilters();
+    });
 
     orderForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -486,7 +590,8 @@
     });
 
     refreshBtn.addEventListener("click", fetchServices);
-    searchBox.addEventListener("input", applySearch);
+    categoryFilter.addEventListener("change", applyFilters);
+    searchBox.addEventListener("input", applyFilters);
     serviceList.addEventListener("change", updateServiceInfo);
     qtyInput.addEventListener("input", updatePriceCalc);
 
