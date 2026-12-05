@@ -3,204 +3,504 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رشق — Rashq SMM Panel</title>
+  <title>رشق | Rashq SMM Panel</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 20px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-    h1, h2 { margin-top: 0; color: #38bdf8; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; }
-    select, input, button { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 15px; margin-bottom: 14px; }
-    button { background: #0284c7; border: none; font-weight: 700; cursor: pointer; }
-    button:hover { background: #0369a1; }
-    .meta { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px dashed #475569; margin-bottom: 14px; line-height: 1.7; font-size: 14px; }
-    .alert { padding: 12px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; }
-    .alert.ok { background: #064e3b; border: 1px solid #10b981; }
-    .alert.err { background: #7f1d1d; border: 1px solid #ef4444; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #192444;
+      --text: #f3f6ff;
+      --muted: #9fb0d6;
+      --accent: #4f7cff;
+      --accent-hover: #3b68f5;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.ok {
+      background: var(--success);
+    }
+
+    .dot.err {
+      background: var(--danger);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input, select {
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #223059;
+    }
+
+    .summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .service-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.success {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card">
-      <h1>لوحة رشق (Rashq)</h1>
-      <p>ربط مباشر وآمن مع المزوّد عبر الخادم مع إضافة <strong>5%</strong> هامش ربح تلقائياً.</p>
+    <header>
+      <div class="brand">
+        <h1>رشق (Rashq)</h1>
+        <p>لوحة خدمات SMM — هامش ربح ثابت 5%</p>
+      </div>
+      <div class="status-pill" id="serverStatus">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">جاري فحص الاتصال بالسيرفر...</span>
+      </div>
+    </header>
 
-      <label for="serviceSelect">اختر الخدمة</label>
-      <select id="serviceSelect">
-        <option value="">جاري تحميل الخدمات...</option>
-      </select>
+    <div class="grid">
+      <section class="card">
+        <h2>اختيار الخدمة</h2>
+        <button type="button" class="btn-secondary" id="reloadServicesBtn">
+          تحديث قائمة الخدمات
+        </button>
 
-      <div id="serviceInfo" class="meta">اختر خدمة لعرض السعر والحد الأدنى والأقصى.</div>
-
-      <form id="orderForm">
-        <label for="linkInput">الرابط (Link)</label>
-        <input id="linkInput" type="url" placeholder="https://t.me/example" required />
-
-        <div class="row">
-          <div>
-            <label for="quantityInput">الكمية (Quantity)</label>
-            <input id="quantityInput" type="number" min="1" placeholder="100" required />
-          </div>
-          <div>
-            <label for="totalPrice">السعر الإجمالي (+5%)</label>
-            <input id="totalPrice" type="text" value="$0.00" readonly />
-          </div>
+        <div class="field">
+          <label for="searchInput">بحث باسم الخدمة أو رقمها</label>
+          <input type="text" id="searchInput" placeholder="مثال: Instagram, Followers, 123..." />
         </div>
 
-        <button type="submit" id="submitBtn">تنفيذ الطلب</button>
-      </form>
+        <div class="field">
+          <label for="serviceSelect">الخدمة</label>
+          <select id="serviceSelect">
+            <option value="">جاري تحميل الخدمات...</option>
+          </select>
+        </div>
 
-      <div id="orderResult"></div>
-    </div>
+        <div class="service-meta" id="serviceDetails"></div>
+      </section>
 
-    <div class="card">
-      <h2>فحص حالة الطلب</h2>
-      <div class="row">
-        <input id="statusOrderId" type="text" placeholder="أدخل رقم الطلب (Order ID)" />
-        <button type="button" id="checkStatusBtn">فحص الحالة</button>
-      </div>
-      <div id="statusResult"></div>
+      <section class="card">
+        <h2>إنشاء طلب جديد</h2>
+        <form id="orderForm">
+          <div class="field">
+            <label for="linkInput">الرابط (Link)</label>
+            <input type="url" id="linkInput" required placeholder="https://..." />
+          </div>
+
+          <div class="field">
+            <label for="quantityInput">الكمية (Quantity)</label>
+            <input type="number" id="quantityInput" required min="1" step="1" placeholder="100" />
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>سعر المزوّد لكل 1000:</span>
+              <span id="baseRateDisplay">0.0000</span>
+            </div>
+            <div class="summary-row">
+              <span>نسبة الربح:</span>
+              <span>5%</span>
+            </div>
+            <div class="summary-row">
+              <span>السعر النهائي (شامل 5%):</span>
+              <span id="finalPriceDisplay">0.0000</span>
+            </div>
+          </div>
+
+          <button type="submit" id="submitOrderBtn">إرسال الطلب</button>
+        </form>
+
+        <div class="alert" id="orderAlert"></div>
+      </section>
     </div>
   </div>
 
   <script>
-    // غيّر هذا الرابط فقط إلى رابط الخادم المنشور (بدون / في النهاية)
-    const BACKEND_URL = "";
+    const BACKEND_URL = "https://rashq-app-production.up.railway.app";
+    const PROFIT_MARGIN = 0.05;
 
-    let servicesList = [];
+    let allServices = [];
 
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const searchInput = document.getElementById("searchInput");
     const serviceSelect = document.getElementById("serviceSelect");
-    const serviceInfo = document.getElementById("serviceInfo");
-    const quantityInput = document.getElementById("quantityInput");
-    const totalPrice = document.getElementById("totalPrice");
+    const serviceDetails = document.getElementById("serviceDetails");
+    const reloadServicesBtn = document.getElementById("reloadServicesBtn");
     const orderForm = document.getElementById("orderForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const orderResult = document.getElementById("orderResult");
-    const statusOrderId = document.getElementById("statusOrderId");
-    const checkStatusBtn = document.getElementById("checkStatusBtn");
-    const statusResult = document.getElementById("statusResult");
+    const linkInput = document.getElementById("linkInput");
+    const quantityInput = document.getElementById("quantityInput");
+    const baseRateDisplay = document.getElementById("baseRateDisplay");
+    const finalPriceDisplay = document.getElementById("finalPriceDisplay");
+    const submitOrderBtn = document.getElementById("submitOrderBtn");
+    const orderAlert = document.getElementById("orderAlert");
 
-    function showBox(el, message, isError = false) {
-      el.innerHTML = `<div class="alert ${isError ? "err" : "ok"}">${message}</div>`;
+    function setConnectionStatus(state, text) {
+      statusDot.className = "dot " + (state || "");
+      statusText.textContent = text;
+    }
+
+    function showAlert(type, message) {
+      orderAlert.className = "alert show " + type;
+      orderAlert.textContent = message;
+    }
+
+    function hideAlert() {
+      orderAlert.className = "alert";
+      orderAlert.textContent = "";
     }
 
     function getSelectedService() {
-      const id = Number(serviceSelect.value);
-      return servicesList.find((s) => s.id === id) || null;
+      const id = serviceSelect.value;
+      return allServices.find((s) => String(s.service) === String(id)) || null;
     }
 
-    function updatePriceAndInfo() {
-      const srv = getSelectedService();
-      if (!srv) {
-        serviceInfo.textContent = "اختر خدمة لعرض السعر والحد الأدنى والأقصى.";
-        totalPrice.value = "$0.00";
+    function calculateTotals() {
+      const service = getSelectedService();
+      const qty = Number(quantityInput.value) || 0;
+
+      if (!service || qty <= 0) {
+        baseRateDisplay.textContent = "0.0000";
+        finalPriceDisplay.textContent = "0.0000";
         return;
       }
 
-      serviceInfo.innerHTML = `
-        <strong>الرقم:</strong> ${srv.id} | <strong>القسم:</strong> ${srv.category || "-"}<br/>
-        <strong>سعر البيع لكل 1000 (+5%):</strong> $${srv.sellRate}<br/>
-        <strong>الحد الأدنى:</strong> ${srv.min} — <strong>الحد الأقصى:</strong> ${srv.max} | <strong>تعويض:</strong> ${srv.refill ? "متوفر" : "غير متوفر"}
-      `;
+      const baseRatePer1000 = Number(service.rate) || 0;
+      const baseCost = (baseRatePer1000 / 1000) * qty;
+      const finalCost = baseCost * (1 + PROFIT_MARGIN);
 
-      quantityInput.min = srv.min;
-      quantityInput.max = srv.max;
+      baseRateDisplay.textContent = baseRatePer1000.toFixed(4);
+      finalPriceDisplay.textContent = finalCost.toFixed(4);
+    }
 
-      const qty = Number(quantityInput.value) || 0;
-      const cost = (qty / 1000) * srv.sellRate;
-      totalPrice.value = `$${cost.toFixed(4)}`;
+    function renderServiceDetails() {
+      const service = getSelectedService();
+      if (!service) {
+        serviceDetails.textContent = "";
+        calculateTotals();
+        return;
+      }
+
+      const ratePer1000 = Number(service.rate) || 0;
+      const clientRatePer1000 = ratePer1000 * (1 + PROFIT_MARGIN);
+
+      serviceDetails.innerHTML =
+        `<strong>رقم الخدمة:</strong> ${service.service}<br>` +
+        `<strong>الفئة:</strong> ${service.category || "-"}<br>` +
+        `<strong>الحد الأدنى / الأقصى:</strong> ${service.min || "-"} / ${service.max || "-"}<br>` +
+        `<strong>سعر الألف للعميل (+5%):</strong> ${clientRatePer1000.toFixed(4)}`;
+
+      if (service.min) {
+        quantityInput.min = service.min;
+      }
+      if (service.max) {
+        quantityInput.max = service.max;
+      }
+
+      calculateTotals();
+    }
+
+    function populateServicesDropdown(list) {
+      serviceSelect.innerHTML = "";
+
+      if (!list.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "لا توجد خدمات مطابقة";
+        serviceSelect.appendChild(opt);
+        renderServiceDetails();
+        return;
+      }
+
+      list.forEach((service) => {
+        const rate = Number(service.rate) || 0;
+        const clientRate = (rate * (1 + PROFIT_MARGIN)).toFixed(4);
+        const opt = document.createElement("option");
+        opt.value = service.service;
+        opt.textContent = `[#${service.service}] ${service.name} — $${clientRate}/1k`;
+        serviceSelect.appendChild(opt);
+      });
+
+      renderServiceDetails();
+    }
+
+    function filterServices() {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        populateServicesDropdown(allServices);
+        return;
+      }
+
+      const filtered = allServices.filter((s) => {
+        const idMatch = String(s.service || "").toLowerCase().includes(q);
+        const nameMatch = String(s.name || "").toLowerCase().includes(q);
+        const catMatch = String(s.category || "").toLowerCase().includes(q);
+        return idMatch || nameMatch || catMatch;
+      });
+
+      populateServicesDropdown(filtered);
     }
 
     async function loadServices() {
-      if (!BACKEND_URL) {
-        serviceSelect.innerHTML = `<option value="">يرجى ضبط BACKEND_URL أولاً</option>`;
-        showBox(orderResult, "لم يتم تعيين رابط الخادم BACKEND_URL داخل index.html بعد.", true);
-        return;
-      }
+      reloadServicesBtn.disabled = true;
+      setConnectionStatus("", "جاري الاتصال بالسيرفر...");
+      serviceSelect.innerHTML = `<option value="">جاري تحميل الخدمات...</option>`;
 
       try {
-        const res = await fetch(`${BACKEND_URL.replace(/\/$/, "")}/api/services`);
-        const data = await res.json();
-        if (!res.ok || !Array.isArray(data.services)) {
-          throw new Error(data.error || "تعذر تحميل الخدمات");
+        const response = await fetch(`${BACKEND_URL}/api/services`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
         }
 
-        servicesList = data.services;
-        serviceSelect.innerHTML = servicesList
-          .map((s) => `<option value="${s.id}">#${s.id} - ${s.name} ($${s.sellRate}/1k)</option>`)
-          .join("");
+        const data = await response.json();
+        allServices = Array.isArray(data) ? data : (Array.isArray(data.services) ? data.services : []);
 
-        updatePriceAndInfo();
+        setConnectionStatus("ok", `متصل بالسيرفر (${allServices.length} خدمة)`);
+        filterServices();
       } catch (err) {
-        serviceSelect.innerHTML = `<option value="">خطأ في جلب الخدمات</option>`;
-        showBox(orderResult, `خطأ: ${err.message}`, true);
+        setConnectionStatus("err", "تعذر الاتصال بالسيرفر");
+        serviceSelect.innerHTML = `<option value="">فشل تحميل الخدمات</option>`;
+        showAlert(
+          "error",
+          `تعذر جلب الخدمات من ${BACKEND_URL}/api/services\nتأكد من أن السيرفر يعمل وأن مسار /api/services مفعّل.`
+        );
+      } finally {
+        reloadServicesBtn.disabled = false;
       }
     }
 
-    serviceSelect.addEventListener("change", updatePriceAndInfo);
-    quantityInput.addEventListener("input", updatePriceAndInfo);
-
     orderForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!BACKEND_URL) {
-        showBox(orderResult, "يرجى ضبط BACKEND_URL داخل index.html أولاً.", true);
-        return;
-      }
+      hideAlert();
 
-      const srv = getSelectedService();
-      const link = document.getElementById("linkInput").value.trim();
+      const service = getSelectedService();
+      const link = linkInput.value.trim();
       const quantity = Number(quantityInput.value);
 
-      if (!srv) {
-        showBox(orderResult, "يرجى اختيار خدمة صحيحة.", true);
+      if (!service) {
+        showAlert("error", "يرجى اختيار خدمة أولاً.");
         return;
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "جاري الإرسال...";
+      submitOrderBtn.disabled = true;
+      submitOrderBtn.textContent = "جاري إرسال الطلب...";
 
       try {
-        const res = await fetch(`${BACKEND_URL.replace(/\/$/, "")}/api/order`, {
+        const response = await fetch(`${BACKEND_URL}/api/order`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ service: srv.id, link, quantity })
+          body: JSON.stringify({
+            service: service.service,
+            link,
+            quantity,
+            profitMargin: PROFIT_MARGIN
+          })
         });
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          throw new Error(data.error || "فشل تنفيذ الطلب");
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || result.error) {
+          throw new Error(result.error || `HTTP ${response.status}`);
         }
 
-        statusOrderId.value = data.orderId;
-        showBox(orderResult, `تم إنشاء الطلب بنجاح! رقم الطلب: ${data.orderId}`);
+        const orderId = result.order ?? result.id ?? "تم";
+        showAlert("success", `تم إرسال الطلب بنجاح. رقم الطلب: ${orderId}`);
+        orderForm.reset();
+        calculateTotals();
       } catch (err) {
-        showBox(orderResult, `خطأ: ${err.message}`, true);
+        showAlert("error", `فشل إرسال الطلب: ${err.message}`);
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "تنفيذ الطلب";
+        submitOrderBtn.disabled = false;
+        submitOrderBtn.textContent = "إرسال الطلب";
       }
     });
 
-    checkStatusBtn.addEventListener("click", async () => {
-      const id = statusOrderId.value.trim();
-      if (!id || !BACKEND_URL) {
-        showBox(statusResult, "أدخل رقم الطلب وتأكد من ضبط BACKEND_URL.", true);
-        return;
-      }
-
-      try {
-        const res = await fetch(`${BACKEND_URL.replace(/\/$/, "")}/api/status/${encodeURIComponent(id)}`);
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          throw new Error(data.error || "تعذر جلب الحالة");
-        }
-        showBox(statusResult, JSON.stringify(data, null, 2));
-      } catch (err) {
-        showBox(statusResult, `خطأ: ${err.message}`, true);
-      }
-    });
+    searchInput.addEventListener("input", filterServices);
+    serviceSelect.addEventListener("change", renderServiceDetails);
+    quantityInput.addEventListener("input", calculateTotals);
+    reloadServicesBtn.addEventListener("click", loadServices);
 
     loadServices();
   </script>
